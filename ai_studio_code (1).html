@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>B. M. SEYOUM // CHIEF SYSTEM ARCHITECT</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,100..900;1,9..144,100..900&family=Instrument+Sans:wght@400..700&family=JetBrains+Mono:wght@100..500&display=swap" rel="stylesheet">
+<style>
+:root {
+    --bg: #0D0D0F; /* Onyx Slate - The "Pro" Black */
+    --surface: #16161A;
+    --ink: #F5F5F7;
+    --muted: #86868B;
+    --accent: #FF3B30; /* Surgical Red */
+    --border: rgba(255, 255, 255, 0.05);
+    --f-serif: 'Fraunces', serif;
+    --f-sans: 'Instrument Sans', sans-serif;
+    --f-mono: 'JetBrains Mono', monospace;
+}
+
+/* --- THE ZENITH FINISH --- */
+body::after {
+    content: ""; position: fixed; inset: -200%; background-image: url('https://grainy-gradients.vercel.app/noise.svg');
+    opacity: 0.015; z-index: 9999; pointer-events: none; animation: noise 0.4s infinite;
+}
+@keyframes noise { 0% { transform: translate(0,0); } 10% { transform: translate(-1%,-1%); } 100% { transform: translate(1%,1%); } }
+
+* { box-sizing: border-box; margin: 0; padding: 0; outline: none; -webkit-tap-highlight-color: transparent; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-sans); overflow-x: hidden; -webkit-font-smoothing: antialiased; line-height: 1.4; font-weight: 400; }
+
+/* --- ARCHITECT CURSOR --- */
+@media (pointer: fine) {
+    body { cursor: none; }
+    #cursor { position: fixed; width: 5px; height: 5px; background: var(--accent); border-radius: 50%; z-index: 10001; pointer-events: none; top:0; left:0; transition: transform 0.05s linear; }
+    #cursor-f { position: fixed; width: 40px; height: 40px; border: 1px solid var(--accent); border-radius: 50%; z-index: 10001; pointer-events: none; transition: transform 0.15s cubic-bezier(0.2, 1, 0.3, 1); top:0; left:0; }
+}
+
+/* --- COMMAND NAVIGATION --- */
+#nav-core {
+    position: fixed; top: 2.5rem; right: 2.5rem; width: 54px; height: 54px;
+    background: rgba(255,255,255,0.03); border: 1px solid var(--border); z-index: 10005;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    border-radius: 50%; backdrop-filter: blur(10px); transition: 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+#nav-core:hover { background: var(--accent); border-color: var(--accent); transform: scale(1.1) rotate(90deg); }
+.nav-line { width: 18px; height: 1.5px; background: var(--ink); position: relative; transition: 0.3s; }
+.nav-line::before { content: ""; position: absolute; width: 100%; height: 1.5px; background: var(--ink); top: -5px; transition: 0.3s; }
+body.menu-open .nav-line { background: transparent; }
+body.menu-open .nav-line::before { top: 0; transform: rotate(45deg); background: #000; }
+body.menu-open #nav-core { background: #fff; }
+
+#menu-overlay {
+    position: fixed; inset: 0; background: var(--bg); z-index: 10004;
+    display: flex; align-items: center; justify-content: center;
+    transform: translateY(-100%); transition: transform 0.8s cubic-bezier(0.8, 0, 0.2, 1);
+}
+body.menu-open #menu-overlay { transform: translateY(0); }
+#menu-overlay ul { list-style: none; text-align: center; }
+#menu-overlay a { font-family: var(--f-serif); font-size: clamp(4rem, 12vw, 10rem); text-decoration: none; color: var(--ink); font-weight: 100; transition: 0.6s; }
+#menu-overlay a:hover { font-style: italic; color: var(--accent); letter-spacing: -2px; }
+
+/* --- HERO: THE STUDIO PLATE --- */
+.hero { min-height: 100vh; display: flex; align-items: center; position: relative; padding: 0 8vw; }
+.hero-text { z-index: 10; max-width: 1000px; }
+.hero-tag { font-family: var(--f-mono); color: var(--accent); font-size: 0.65rem; letter-spacing: 12px; margin-bottom: 2rem; display: block; }
+h1 { font-family: var(--f-serif); font-size: clamp(4rem, 14vw, 12rem); font-weight: 200; letter-spacing: -0.06em; line-height: 0.8; margin-bottom: 3rem; }
+h1 span { font-style: italic; font-weight: 500; color: transparent; -webkit-text-stroke: 0.5px var(--muted); }
+
+.hero-visual { 
+    position: absolute; right: 5vw; top: 10vh; width: 38vw; height: 80vh; z-index: 1;
+    overflow: hidden; border-radius: 2px;
+}
+.hero-visual img { width: 100%; height: 100%; object-fit: cover; filter: sepia(0.2) contrast(1.1) brightness(0.7); transform: scale(1.1); transition: 2s cubic-bezier(0.16, 1, 0.3, 1); }
+.hero:hover .hero-visual img { transform: scale(1); filter: sepia(0) contrast(1.05) brightness(0.9); }
+
+@media (max-width: 1024px) {
+    .hero { flex-direction: column; padding-top: 150px; text-align: center; }
+    .hero-visual { position: relative; width: 90vw; height: 45vh; right: 0; top: 0; margin-top: 4rem; order: 2; }
+    .hero-text { order: 1; }
+}
+
+/* --- SECTION: THE LOGIC (IDENTITY) --- */
+.section-header { padding: 0 8vw; margin-bottom: 5rem; }
+.section-header h3 { font-family: var(--f-mono); font-size: 0.6rem; color: var(--accent); letter-spacing: 6px; text-transform: uppercase; }
+
+.identity { padding: 15vh 0; border-top: 1px solid var(--border); }
+.id-wrap { display: grid; grid-template-columns: 1fr 1.3fr; gap: 10vw; padding: 0 8vw; }
+.id-big-text { font-family: var(--f-serif); font-size: clamp(2rem, 4vw, 4rem); font-weight: 200; line-height: 1.1; color: var(--ink); }
+.id-body { color: var(--muted); font-size: 1.2rem; font-weight: 300; }
+.id-body b { color: var(--ink); font-weight: 500; }
+
+/* DNA GRID: THE SYSTEM SPEC --- */
+.dna-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--border); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); margin-top: 10vh; }
+.dna-item { background: var(--bg); padding: 4rem 2rem; position: relative; transition: 0.4s; }
+.dna-item:hover { background: #111113; }
+.dna-item::after { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 2px; background: var(--accent); transform: scaleX(0); transition: 0.4s; transform-origin: left; }
+.dna-item:hover::after { transform: scaleX(1); }
+.dna-item h5 { font-family: var(--f-mono); font-size: 0.55rem; color: var(--muted); margin-bottom: 2rem; letter-spacing: 3px; }
+.dna-item ul { list-style: none; font-family: var(--f-mono); font-size: 0.8rem; line-height: 2.2; color: var(--ink); }
+
+@media (max-width: 900px) { .id-wrap { grid-template-columns: 1fr; } .dna-grid { grid-template-columns: repeat(2, 1fr); } }
+
+/* --- SOLUTIONS (PROJECTS) --- */
+.solutions { padding: 10vh 8vw; }
+.case-study { display: grid; grid-template-columns: 1fr 1.6fr; gap: 8vw; margin-bottom: 20vh; align-items: start; }
+.case-meta { position: sticky; top: 150px; }
+.case-meta h4 { font-family: var(--f-serif); font-size: clamp(3rem, 6vw, 6rem); font-weight: 300; margin-bottom: 2rem; letter-spacing: -0.04em; }
+
+.terminal-shell { 
+    background: #000; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; 
+    aspect-ratio: 16/10; box-shadow: 0 50px 100px rgba(0,0,0,0.6); position: relative; 
+}
+.shell-head { height: 44px; background: #0F0F11; display: flex; align-items: center; padding: 0 1.5rem; justify-content: space-between; border-bottom: 1px solid var(--border); }
+.dot-group { display: flex; gap: 10px; }
+.shell-dot { width: 10px; height: 10px; border-radius: 50%; background: #222; }
+.shell-dot.active { background: #27C93F; box-shadow: 0 0 10px rgba(39, 201, 63, 0.4); cursor: pointer; text-decoration: none; }
+
+.case-frame { width: 100%; height: calc(100% - 44px); position: relative; }
+.case-frame iframe { width: 100%; height: 100%; border: none; opacity: 0.3; filter: grayscale(1); transition: 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+.terminal-shell:hover iframe { opacity: 1; filter: grayscale(0); }
+
+@media (max-width: 1100px) { .case-study { grid-template-columns: 1fr; } .case-meta { position: static; } }
+
+/* --- CONTACT --- */
+.uplink { padding: 20vh 8vw; border-top: 1px solid var(--border); display: grid; grid-template-columns: 1fr 1fr; gap: 10vw; align-items: end; }
+.uplink-header h2 { font-family: var(--f-serif); font-size: clamp(3rem, 10vw, 10rem); font-weight: 200; line-height: 0.85; margin-bottom: 4rem; }
+.big-mail { font-family: var(--f-serif); font-size: clamp(2rem, 5vw, 4.5rem); text-decoration: none; color: var(--accent); transition: 0.4s; }
+.big-mail:hover { font-style: italic; color: white; }
+
+.matrix { background: var(--surface); border: 1px solid var(--border); padding: 4rem; position: relative; }
+.matrix-line { display: flex; justify-content: space-between; padding: 2rem 0; border-bottom: 1px solid rgba(255,255,255,0.03); }
+.matrix-label { font-family: var(--f-mono); font-size: 0.6rem; color: var(--muted); letter-spacing: 3px; text-transform: uppercase; }
+.matrix-link { font-family: var(--f-mono); font-size: 0.9rem; color: white; text-decoration: none; transition: 0.3s; }
+.matrix-link:hover { color: var(--accent); }
+
+@media (max-width: 1024px) { .uplink { grid-template-columns: 1fr; } .matrix { padding: 2rem; } }
+
+footer { padding: 5rem; text-align: center; font-family: var(--f-mono); font-size: 0.55rem; color: #333; letter-spacing: 8px; border-top: 1px solid var(--border); }
+
+/* --- REVEAL --- */
+.reveal { opacity: 0; transform: translateY(50px); transition: 1.5s cubic-bezier(0.16, 1, 0.3, 1); }
+.reveal.active { opacity: 1; transform: translateY(0); }
+
+/* --- LOADER --- */
+#loader { position: fixed; inset: 0; background: #000; z-index: 100000; display: flex; align-items: center; justify-content: center; transition: 1.2s cubic-bezier(0.8, 0, 0.2, 1); }
+.loader-bar { width: 200px; height: 1px; background: rgba(255,255,255,0.1); position: relative; }
+.loader-progress { position: absolute; height: 100%; background: var(--accent); width: 0; transition: 1s ease; }
+</style>
+</head>
+<body>
+
+<div id="loader"><div class="loader-bar"><div class="loader-progress" id="lp"></div></div></div>
+<div id="cursor"></div><div id="cursor-f"></div>
+
+<div id="nav-core"><div class="nav-line"></div></div>
+<div id="menu-overlay">
+    <ul>
+        <li><a href="#identity" onclick="toggleMenu()">Identity</a></li>
+        <li><a href="#work" onclick="toggleMenu()">Solutions</a></li>
+        <li><a href="#contact" onclick="toggleMenu()">Uplink</a></li>
+    </ul>
+</div>
+
+<main>
+    <!-- HERO: THE ZENITH ENTRY -->
+    <section class="hero">
+        <div class="hero-text">
+            <span class="hero-tag">SYSTEMS_ARCHITECT // PRO_EDITION</span>
+            <h1>The Art of<br>Digital <span>Integrity.</span></h1>
+            <p style="font-size: 1.5rem; color: var(--muted); max-width: 600px; margin-top: 3.5rem; font-weight: 300; letter-spacing: -0.01em;">
+                Bitanya Moges Seyoum: Engineering high-fidelity architectures and resilient intelligence for global systems.
+            </p>
+        </div>
+        <div class="hero-visual"><img src="p.png" alt="Bitanya Seyoum"></div>
+    </section>
+
+    <!-- IDENTITY: THE METHODOLOGY -->
+    <section id="identity" class="identity">
+        <div class="section-header reveal"><h3>01 // Methodology</h3></div>
+        <div class="id-wrap reveal">
+            <div class="id-big-text">We don't build sites.<br>We engineer <em>legacies.</em></div>
+            <div class="id-body">
+                <p style="margin-bottom: 2.5rem;">Based in Addis Ababa, I am a Software Architect dedicated to the <b>Precision Layer</b> of technology. I specialize in translating high-stakes business requirements into low-level architectural stability.</p>
+                <p>My methodology balances the raw power of academic research (CGPA 3.83) with the tactical execution of modern industry. From LLM integration to B2B infrastructure, every system is a study in <b>resilience.</b></p>
+            </div>
+        </div>
+
+        <div class="dna-grid reveal">
+            <div class="dna-item">
+                <h5>INTELLIGENCE</h5>
+                <ul><li>Python / R</li><li>LLM Synthesis</li><li>Data Logic</li></ul>
+            </div>
+            <div class="dna-item">
+                <h5>ENGINEERING</h5>
+                <ul><li>Java / C++ / C#</li><li>PostgreSQL</li><li>Distributed Systems</li></ul>
+            </div>
+            <div class="dna-item">
+                <h5>INTERFACE</h5>
+                <ul><li>TypeScript / React</li><li>Next.js / Flutter</li><li>Design Systems</li></ul>
+            </div>
+            <div class="dna-item">
+                <h5>PROTOCOLS</h5>
+                <ul><li>NestJS / Node</li><li>JWT / Auth</li><li>API Gateway</li></ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- SOLUTIONS: THE OUTPUT -->
+    <section id="work" class="solutions">
+        <div class="section-header reveal" style="margin-bottom: 8rem;"><h3>02 // Engineered Solutions</h3></div>
+        
+        <div class="case-study reveal">
+            <div class="case-meta">
+                <span style="font-family:var(--f-mono); color:var(--accent); font-size:0.6rem; display:block; margin-bottom:1.5rem;">[CASE_ST_01]</span>
+                <h4>AI Quiz Engine</h4>
+                <p style="color:var(--muted); font-size:1.2rem; line-height:1.7; margin-bottom:3rem;">Autonomous academic platform leveraging LLMs for real-time feedback loops and student data synthesis.</p>
+                <div style="font-family:var(--f-mono); font-size:0.7rem; color:var(--muted); border-top:1px solid var(--border); padding-top:2rem;">
+                    <span style="color:var(--accent)">TECH:</span> NODE.JS / REACT / AI_APIS
+                </div>
+            </div>
+            <div class="terminal-shell">
+                <div class="shell-head">
+                    <div class="dot-group"><div class="shell-dot"></div><div class="shell-dot"></div><a href="https://quizai-front.onrender.com" target="_blank" class="shell-dot active" title="UPLINK_LIVE"></a></div>
+                    <div style="font-family:var(--f-mono); font-size:0.5rem; color:var(--muted); letter-spacing:2px;">UPLINK_STABLE // PROD_v4</div>
+                </div>
+                <div class="case-view"><iframe src="https://quizai-front.onrender.com"></iframe></div>
+            </div>
+        </div>
+
+        <div class="case-study reveal">
+            <div class="case-meta">
+                <span style="font-family:var(--f-mono); color:var(--accent); font-size:0.6rem; display:block; margin-bottom:1.5rem;">[CASE_ST_02]</span>
+                <h4>Wedding Ops</h4>
+                <p style="color:var(--muted); font-size:1.2rem; line-height:1.7; margin-bottom:3rem;">Enterprise-grade management system for vendor synchronization and complex logistical event workflows.</p>
+                <div style="font-family:var(--f-mono); font-size:0.7rem; color:var(--muted); border-top:1px solid var(--border); padding-top:2rem;">
+                    <span style="color:var(--accent)">TECH:</span> EXPRESS / MONGODB / REDUX
+                </div>
+            </div>
+            <div class="terminal-shell">
+                <div class="shell-head">
+                    <div class="dot-group"><div class="shell-dot"></div><div class="shell-dot"></div><a href="https://wedding-event-planner-frontend.onrender.com/" target="_blank" class="shell-dot active"></a></div>
+                    <div style="font-family:var(--f-mono); font-size:0.5rem; color:var(--muted); letter-spacing:2px;">SECURE_PROTOCOL // LIVE</div>
+                </div>
+                <div class="case-view"><iframe src="https://wedding-event-planner-frontend.onrender.com/"></iframe></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CONTACT: THE UPLINK -->
+    <section id="contact" class="uplink">
+        <div class="uplink-header reveal">
+            <span class="hero-tag">// HANDSHAKE_PROCEDURE</span>
+            <h2>Request<br>Consult.</h2>
+            <a href="mailto:bitanya456@gmail.com" class="big-mail">bitanya456@gmail.com</a>
+        </div>
+        <div class="matrix reveal">
+            <div class="matrix-line"><span class="matrix-label">Voice_Primary</span><a href="tel:+251915282542" class="matrix-link">+251 915 282 542</a></div>
+            <div class="matrix-line"><span class="matrix-label">Professional</span><a href="https://linkedin.com/in/bitanya-moges-seyoum" target="_blank" class="matrix-link">DIR // LINKEDIN / BMS</a></div>
+            <div class="matrix-line"><span class="matrix-label">Visuals</span><a href="https://instagram.com/bitanya_m" target="_blank" class="matrix-link">DIR // INSTAGRAM / B_M</a></div>
+            <div class="matrix-line" style="border:none;"><span class="matrix-label">Efficiency</span><span class="matrix-link" style="color:var(--accent)">CGPA // 3.83</span></div>
+        </div>
+    </section>
+</main>
+
+<footer>BITANYA MOGES SEYOUM // ZENITH_OS // v21.0_PRO</footer>
+
+<script>
+window.addEventListener('load', () => {
+    document.getElementById('lp').style.width = "100%";
+    setTimeout(() => { document.getElementById('loader').style.opacity = "0"; document.getElementById('loader').style.pointerEvents = "none"; }, 1000);
+});
+
+function toggleMenu() { document.body.classList.toggle('menu-open'); }
+document.getElementById('nav-core').onclick = toggleMenu;
+
+const cur = document.getElementById('cursor');
+const curF = document.getElementById('cursor-f');
+if(cur) {
+    document.addEventListener('mousemove', (e) => {
+        cur.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
+        curF.style.transform = `translate(${e.clientX - 17}px, ${e.clientY - 17}px)`;
+    });
+}
+
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => { if(entry.isIntersecting) entry.target.classList.add('active'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
