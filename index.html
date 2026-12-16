@@ -17,7 +17,42 @@
       href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
+    <script>
+      document.documentElement.classList.add("sk-on");
+      document.documentElement.dataset.fonts = "loading";
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          document.documentElement.dataset.fonts = "ready";
+        });
+      } else {
+        document.documentElement.dataset.fonts = "ready";
+      }
+    </script>
     <style>
+      /* =====================================================================
+         SKELETON HANDOFF SPECIFICATION (Design -> Engineering Contract)
+         ---------------------------------------------------------------------
+         1. TOKENS:
+            - Surface / Sheen: --sk-bg, --sk-bg-strong, --sk-sheen, --sk-border
+              (scoped for dark .dk and light .lt surfaces; GPU transform sheen)
+            - Motion / Timing: --sk-shimmer-dur (1.55s), --sk-handoff-dur (420ms),
+              --sk-handoff-ease (cubic-bezier(0.22, 1, 0.36, 1)),
+              --sk-stagger (50ms), --sk-min-hold (240ms anti-flicker floor)
+         2. STATE MACHINE ([data-load]):
+            - "loading" : Geometry locked; .sk-layer visible; [data-sk-content]
+                          muted (opacity: 0, slight blur) without collapse.
+            - "slow"    : Extended async wait (e.g. cold Render server > 7.5s);
+                          keeps skeleton active and surfaces fallback CTA.
+            - "ready"   : Crossfade handoff over --sk-handoff-dur; .sk-layer
+                          fades out (pointer-events: none), content settles in.
+         3. CLS INVARIANT (CLS = 0):
+            - Every .sk-host declares explicit width/height, aspect-ratio, or
+              min-height matching loaded geometry; .sk-layer is position:
+              absolute; inset: 0 so state transitions never reflow layout.
+         4. REDUCED MOTION:
+            - prefers-reduced-motion: reduce stops sheen sweep and collapses
+              handoff transitions to 0.01s while keeping static bone tones.
+         ===================================================================== */
       :root {
         --r: 12px;
         --d: 1;
@@ -30,6 +65,21 @@
         --serif: "Instrument Serif", Georgia, serif;
         --sans: "Geist", system-ui, sans-serif;
         --mono: "Geist Mono", ui-monospace, monospace;
+        /* Skeleton Handoff Tokens */
+        --sk-bg: rgba(255, 255, 255, 0.06);
+        --sk-bg-strong: rgba(255, 255, 255, 0.11);
+        --sk-sheen: rgba(255, 255, 255, 0.16);
+        --sk-border: rgba(255, 255, 255, 0.1);
+        --sk-radius-sm: 6px;
+        --sk-radius-md: var(--r);
+        --sk-radius-pill: 99px;
+        --sk-shimmer-dur: 1.55s;
+        --sk-shimmer-ease: cubic-bezier(0.4, 0, 0.2, 1);
+        --sk-handoff-dur: 420ms;
+        --sk-handoff-ease: cubic-bezier(0.22, 1, 0.36, 1);
+        --sk-content-blur: 6px;
+        --sk-stagger: 50ms;
+        --sk-min-hold: 240ms;
         box-sizing: border-box;
         padding-top: env(safe-area-inset-top, 0px);
         padding-bottom: env(safe-area-inset-bottom, 0px);
@@ -75,6 +125,10 @@
       .lt {
         background: var(--paper);
         color: var(--ink);
+        --sk-bg: rgba(20, 20, 20, 0.07);
+        --sk-bg-strong: rgba(20, 20, 20, 0.13);
+        --sk-sheen: rgba(255, 255, 255, 0.58);
+        --sk-border: rgba(20, 20, 20, 0.11);
       }
       .in {
         max-width: 1180px;
@@ -351,6 +405,7 @@
       }
       .xr {
         position: relative;
+        width: 100%;
         aspect-ratio: 1;
         max-width: 520px;
         touch-action: none;
@@ -1047,22 +1102,340 @@
         border: 0;
         display: block;
         background: #fff;
+        opacity: 1;
+        transform: none;
+        transition:
+          opacity var(--sk-handoff-dur) var(--sk-handoff-ease),
+          transform var(--sk-handoff-dur) var(--sk-handoff-ease);
       }
+      html.sk-on .dv:not([data-load="ready"]) iframe {
+        opacity: 0;
+        transform: scale(0.992);
+      }
+      /* --- SKELETON PRIMITIVES & HANDOFF LAYERS --- */
+      .sk-host {
+        position: relative;
+      }
+      .sk-layer {
+        position: absolute;
+        inset: 0;
+        z-index: 4;
+        pointer-events: none;
+        opacity: 0;
+        visibility: hidden;
+        transition:
+          opacity var(--sk-handoff-dur) var(--sk-handoff-ease),
+          visibility 0s linear var(--sk-handoff-dur);
+      }
+      html.sk-on .sk-host[data-load="loading"] .sk-layer,
+      html.sk-on .sk-host[data-load="slow"] .sk-layer {
+        opacity: 1;
+        visibility: visible;
+        transition:
+          opacity calc(var(--sk-handoff-dur) * 0.6) var(--sk-handoff-ease),
+          visibility 0s linear 0s;
+      }
+      html.sk-on .sk-host [data-sk-content] {
+        transition:
+          opacity var(--sk-handoff-dur) var(--sk-handoff-ease),
+          filter var(--sk-handoff-dur) var(--sk-handoff-ease),
+          transform var(--sk-handoff-dur) var(--sk-handoff-ease);
+      }
+      html.sk-on .sk-host[data-load="loading"] [data-sk-content],
+      html.sk-on .sk-host[data-load="slow"] [data-sk-content] {
+        opacity: 0;
+        filter: blur(var(--sk-content-blur));
+      }
+      html.sk-on .sk-host[data-load="ready"] [data-sk-content] {
+        opacity: 1;
+        filter: none;
+      }
+      .sk-bone {
+        position: relative;
+        overflow: hidden;
+        background: var(--sk-bg);
+        border-radius: var(--sk-radius-sm);
+      }
+      .sk-bone.strong {
+        background: var(--sk-bg-strong);
+      }
+      .sk-bone.pill {
+        border-radius: var(--sk-radius-pill);
+      }
+      .sk-bone.card {
+        border-radius: var(--sk-radius-md);
+      }
+      .sk-bone::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        transform: translateX(-100%);
+        background: linear-gradient(
+          90deg,
+          transparent 0%,
+          var(--sk-sheen) 50%,
+          transparent 100%
+        );
+        animation: sk-sweep var(--sk-shimmer-dur) var(--sk-shimmer-ease)
+          infinite;
+        animation-delay: calc(var(--i, 0) * var(--sk-stagger));
+        will-change: transform;
+      }
+      @keyframes sk-sweep {
+        to {
+          transform: translateX(100%);
+        }
+      }
+      /* Hero cutout skeleton */
+      .sk-hero {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-end;
+        padding: 28px 16px 8%;
+      }
+      .sk-hero .sk-hint {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: min(230px, 72%);
+        height: 14px;
+      }
+      .sk-hero .sk-sil {
+        width: min(260px, 62%);
+        height: 84%;
+        border: 1px solid var(--sk-border);
+        border-radius: 120px 120px 18px 18px;
+      }
+      /* About portrait skeleton */
+      .sk-xr {
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        background: var(--paper2);
+      }
+      .sk-xr-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+      }
+      .sk-xr-body {
+        position: relative;
+        flex: 1;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        padding-top: 14px;
+      }
+      .sk-xr-bust {
+        width: 58%;
+        height: 82%;
+        border-radius: 140px 140px 14px 14px;
+      }
+      .sk-xr-pt {
+        position: absolute;
+        height: 22px;
+        border: 1px solid var(--sk-border);
+      }
+      /* Skills IDE skeleton */
+      .sk-ide {
+        display: grid;
+        grid-template-columns: 200px 1fr;
+        background: var(--ink2);
+      }
+      .sk-ide-nav {
+        border-right: 1px solid var(--line);
+        padding: 18px 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .sk-ide-pane {
+        padding: 24px 26px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .sk-ide-foot {
+        margin-top: auto;
+        padding-top: 16px;
+        border-top: 1px dashed var(--line);
+      }
+      /* Release notes skeleton + swap handoff */
+      .sk-rn {
+        padding: clamp(24px, 4vw, 48px);
+        background: var(--ink);
+        border-radius: var(--r);
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .rn.sk-swap {
+        opacity: 0.45;
+        transform: translateY(3px);
+        transition:
+          opacity 180ms var(--sk-handoff-ease),
+          transform 180ms var(--sk-handoff-ease);
+      }
+      .rn {
+        transition:
+          opacity 280ms var(--sk-handoff-ease),
+          transform 280ms var(--sk-handoff-ease);
+      }
+      /* Live preview viewport skeleton (#ld upgraded) */
       .ld {
         position: absolute;
         inset: 0;
-        display: none;
-        align-items: center;
-        justify-content: center;
-        text-align: center;
-        padding: 30px;
-        background: var(--ink2);
-        color: #bdbdb9;
-        font: 14px/1.6 var(--mono);
-        z-index: 2;
-      }
-      .ld.e {
         display: flex;
+        flex-direction: column;
+        background: #151515;
+        color: #bdbdb9;
+        font: 13px/1.5 var(--mono);
+        z-index: 3;
+        pointer-events: none;
+        opacity: 0;
+        visibility: hidden;
+        transition:
+          opacity var(--sk-handoff-dur) var(--sk-handoff-ease),
+          visibility 0s linear var(--sk-handoff-dur);
+        --sk-bg: rgba(255, 255, 255, 0.06);
+        --sk-bg-strong: rgba(255, 255, 255, 0.12);
+        --sk-sheen: rgba(255, 255, 255, 0.16);
+        --sk-border: rgba(255, 255, 255, 0.1);
+      }
+      .dv[data-load="loading"] .ld,
+      .dv[data-load="slow"] .ld,
+      .ld.e {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transition:
+          opacity calc(var(--sk-handoff-dur) * 0.5) var(--sk-handoff-ease),
+          visibility 0s linear 0s;
+      }
+      .sk-app-chrome {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 18px;
+        border-bottom: 1px solid var(--sk-border);
+      }
+      .sk-app-dots {
+        display: flex;
+        gap: 6px;
+      }
+      .sk-app-dots i {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--sk-bg-strong);
+      }
+      .sk-app-body {
+        flex: 1;
+        padding: clamp(16px, 3vw, 28px);
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        overflow: hidden;
+      }
+      .sk-app-hero {
+        height: 36%;
+        min-height: 110px;
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        gap: 10px;
+        border: 1px solid var(--sk-border);
+      }
+      .sk-app-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        flex: 1;
+      }
+      .dv.mobile .sk-app-grid {
+        grid-template-columns: 1fr;
+      }
+      .dv.tablet .sk-app-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .sk-app-card {
+        border: 1px solid var(--sk-border);
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .sk-status-pill {
+        position: absolute;
+        left: 50%;
+        bottom: 18px;
+        transform: translateX(-50%);
+        width: min(90%, 480px);
+        background: rgba(20, 20, 20, 0.9);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: var(--sk-radius-md);
+        padding: 11px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        color: #e9e9e6;
+        font: 12.5px/1.45 var(--mono);
+      }
+      .sk-status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #e9e9e6;
+        flex: none;
+        animation: sk-pulse 1.4s ease-in-out infinite;
+      }
+      .sk-status-pill a {
+        color: #fff;
+        white-space: nowrap;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      @keyframes sk-pulse {
+        0%,
+        100% {
+          opacity: 0.3;
+        }
+        50% {
+          opacity: 1;
+        }
+      }
+      @media (max-width: 860px) {
+        .sk-ide {
+          grid-template-columns: 1fr;
+        }
+        .sk-ide-nav {
+          flex-direction: row;
+          border-right: 0;
+          border-bottom: 1px solid var(--line);
+        }
+        .sk-app-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .sk-bone::after,
+        .sk-status-dot {
+          animation: none !important;
+        }
+        .sk-layer,
+        html.sk-on .sk-host [data-sk-content],
+        .dv iframe,
+        .ld,
+        .rn {
+          transition-duration: 0.01s !important;
+        }
       }
       .beam,
       .dust {
@@ -1312,9 +1685,28 @@
           Technologies I have worked with or studied. Pick a folder, then a
           tool.
         </p>
-        <div class="ide">
-          <div class="tree" role="tablist" id="tree"></div>
-          <div class="pane">
+        <div class="ide sk-host" id="ide" data-load="loading" aria-busy="true">
+          <div class="sk-layer sk-ide" aria-hidden="true">
+            <div class="sk-ide-nav">
+              <span class="sk-bone strong" style="--i: 0; width: 72%; height: 16px"></span>
+              <span class="sk-bone" style="--i: 1; width: 64%; height: 16px"></span>
+              <span class="sk-bone" style="--i: 2; width: 58%; height: 16px"></span>
+              <span class="sk-bone" style="--i: 3; width: 68%; height: 16px"></span>
+              <span class="sk-bone" style="--i: 4; width: 50%; height: 16px"></span>
+            </div>
+            <div class="sk-ide-pane">
+              <span class="sk-bone strong" style="--i: 1; width: 34%; height: 16px"></span>
+              <span class="sk-bone" style="--i: 2; width: 28%; height: 14px"></span>
+              <span class="sk-bone" style="--i: 3; width: 38%; height: 14px"></span>
+              <span class="sk-bone" style="--i: 4; width: 32%; height: 14px"></span>
+              <span class="sk-bone" style="--i: 5; width: 26%; height: 14px"></span>
+              <div class="sk-ide-foot">
+                <span class="sk-bone" style="--i: 6; width: 62%; height: 14px"></span>
+              </div>
+            </div>
+          </div>
+          <div class="tree" role="tablist" id="tree" data-sk-content></div>
+          <div class="pane" data-sk-content>
             <div id="pk"></div>
             <div class="ins" id="ins">Select a dependency to inspect it.</div>
           </div>
@@ -1339,10 +1731,44 @@
           </p>
           <div class="sgs" id="lvc"></div>
           <div class="fr">
-            <div class="dv desktop" id="dv">
-              <div class="ld" id="ld">
-                Waking the server. Free hosting can take up to 30 seconds on the
-                first load.<br />If nothing appears, use Open in new tab.
+            <div class="dv sk-host desktop" id="dv" data-load="loading" aria-busy="true">
+              <div class="ld" id="ld" role="status" aria-live="polite">
+                <div class="sk-app-chrome" aria-hidden="true">
+                  <div class="sk-app-dots"><i></i><i></i><i></i></div>
+                  <span class="sk-bone pill" style="--i: 0; width: 38%; height: 12px"></span>
+                  <span class="sk-bone pill strong" style="--i: 1; width: 72px; height: 22px; margin-left: auto"></span>
+                </div>
+                <div class="sk-app-body" aria-hidden="true">
+                  <div class="sk-app-hero card">
+                    <span class="sk-bone pill" style="--i: 1; width: 24%; height: 10px"></span>
+                    <span class="sk-bone strong" style="--i: 2; width: 58%; height: 26px"></span>
+                    <span class="sk-bone" style="--i: 3; width: 42%; height: 12px"></span>
+                  </div>
+                  <div class="sk-app-grid">
+                    <div class="sk-app-card card">
+                      <span class="sk-bone strong" style="--i: 2; width: 46%; height: 14px"></span>
+                      <span class="sk-bone" style="--i: 3; width: 88%; height: 10px"></span>
+                      <span class="sk-bone" style="--i: 4; width: 70%; height: 10px"></span>
+                    </div>
+                    <div class="sk-app-card card">
+                      <span class="sk-bone strong" style="--i: 3; width: 52%; height: 14px"></span>
+                      <span class="sk-bone" style="--i: 4; width: 84%; height: 10px"></span>
+                      <span class="sk-bone" style="--i: 5; width: 64%; height: 10px"></span>
+                    </div>
+                    <div class="sk-app-card card">
+                      <span class="sk-bone strong" style="--i: 4; width: 40%; height: 14px"></span>
+                      <span class="sk-bone" style="--i: 5; width: 90%; height: 10px"></span>
+                      <span class="sk-bone" style="--i: 6; width: 58%; height: 10px"></span>
+                    </div>
+                  </div>
+                </div>
+                <div class="sk-status-pill">
+                  <span style="display: flex; align-items: center; gap: 10px">
+                    <span class="sk-status-dot" aria-hidden="true"></span>
+                    <span id="ld-msg">Waking live preview… free host cold start can take up to 30s.</span>
+                  </span>
+                  <a id="ld-open" href="https://quizai-front.onrender.com" target="_blank" rel="noopener">Open tab ↗</a>
+                </div>
               </div>
               <iframe
                 id="if"
@@ -1545,6 +1971,11 @@
             )
             .join("") +
           `<div>] }</div>`;
+        const ide = $("ide");
+        if (ide && ide.dataset.load !== "ready") {
+          ide.dataset.load = "ready";
+          ide.setAttribute("aria-busy", "false");
+        }
       }
       skills();
       tree.onclick = (e) => {
@@ -1646,14 +2077,27 @@
         ],
       ];
       const vs = $("vs");
+      // release notes + skeleton swap handoff
+      let jrInit = false;
       function jr(i) {
         vs.innerHTML = V.map(
           (v, j) =>
             `<button role="tab" aria-selected="${i == j}" data-i="${j}"><b>${v[0]}</b><span>${v[2]}</span></button>`,
         ).join("");
-        const v = V[i];
-        $("rn").innerHTML =
-          `<p class="cap">${v[1]}</p><h3>${v[2]}</h3><div style="color:#a8a8a4">${v[3]}</div><ul>${v[4].map((x) => `<li>${x}</li>`).join("")}</ul>`;
+        const v = V[i],
+          rn = $("rn"),
+          paint = () => {
+            rn.innerHTML =
+              `<p class="cap">${v[1]}</p><h3>${v[2]}</h3><div style="color:#a8a8a4">${v[3]}</div><ul>${v[4].map((x) => `<li>${x}</li>`).join("")}</ul>`;
+            rn.classList.remove("sk-swap");
+          };
+        if (!jrInit || rm) {
+          jrInit = true;
+          paint();
+          return;
+        }
+        rn.classList.add("sk-swap");
+        setTimeout(paint, 140);
       }
       jr(0);
       vs.onclick = (e) => {
@@ -2161,7 +2605,42 @@
       href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
+    <script>
+      document.documentElement.classList.add("sk-on");
+      document.documentElement.dataset.fonts = "loading";
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          document.documentElement.dataset.fonts = "ready";
+        });
+      } else {
+        document.documentElement.dataset.fonts = "ready";
+      }
+    </script>
     <style>
+      /* =====================================================================
+         SKELETON HANDOFF SPECIFICATION (Design -> Engineering Contract)
+         ---------------------------------------------------------------------
+         1. TOKENS:
+            - Surface / Sheen: --sk-bg, --sk-bg-strong, --sk-sheen, --sk-border
+              (scoped for dark .dk and light .lt surfaces; GPU transform sheen)
+            - Motion / Timing: --sk-shimmer-dur (1.55s), --sk-handoff-dur (420ms),
+              --sk-handoff-ease (cubic-bezier(0.22, 1, 0.36, 1)),
+              --sk-stagger (50ms), --sk-min-hold (240ms anti-flicker floor)
+         2. STATE MACHINE ([data-load]):
+            - "loading" : Geometry locked; .sk-layer visible; [data-sk-content]
+                          muted (opacity: 0, slight blur) without collapse.
+            - "slow"    : Extended async wait (e.g. cold Render server > 7.5s);
+                          keeps skeleton active and surfaces fallback CTA.
+            - "ready"   : Crossfade handoff over --sk-handoff-dur; .sk-layer
+                          fades out (pointer-events: none), content settles in.
+         3. CLS INVARIANT (CLS = 0):
+            - Every .sk-host declares explicit width/height, aspect-ratio, or
+              min-height matching loaded geometry; .sk-layer is position:
+              absolute; inset: 0 so state transitions never reflow layout.
+         4. REDUCED MOTION:
+            - prefers-reduced-motion: reduce stops sheen sweep and collapses
+              handoff transitions to 0.01s while keeping static bone tones.
+         ===================================================================== */
       :root {
         --r: 12px;
         --d: 1;
@@ -2174,6 +2653,21 @@
         --serif: "Instrument Serif", Georgia, serif;
         --sans: "Geist", system-ui, sans-serif;
         --mono: "Geist Mono", ui-monospace, monospace;
+        /* Skeleton Handoff Tokens */
+        --sk-bg: rgba(255, 255, 255, 0.06);
+        --sk-bg-strong: rgba(255, 255, 255, 0.11);
+        --sk-sheen: rgba(255, 255, 255, 0.16);
+        --sk-border: rgba(255, 255, 255, 0.1);
+        --sk-radius-sm: 6px;
+        --sk-radius-md: var(--r);
+        --sk-radius-pill: 99px;
+        --sk-shimmer-dur: 1.55s;
+        --sk-shimmer-ease: cubic-bezier(0.4, 0, 0.2, 1);
+        --sk-handoff-dur: 420ms;
+        --sk-handoff-ease: cubic-bezier(0.22, 1, 0.36, 1);
+        --sk-content-blur: 6px;
+        --sk-stagger: 50ms;
+        --sk-min-hold: 240ms;
         box-sizing: border-box;
         padding-top: env(safe-area-inset-top, 0px);
         padding-bottom: env(safe-area-inset-bottom, 0px);
@@ -2219,6 +2713,10 @@
       .lt {
         background: var(--paper);
         color: var(--ink);
+        --sk-bg: rgba(20, 20, 20, 0.07);
+        --sk-bg-strong: rgba(20, 20, 20, 0.13);
+        --sk-sheen: rgba(255, 255, 255, 0.58);
+        --sk-border: rgba(20, 20, 20, 0.11);
       }
       .in {
         max-width: 1180px;
@@ -2513,6 +3011,7 @@
       }
       .xr {
         position: relative;
+        width: 100%;
         aspect-ratio: 1;
         max-width: 520px;
         touch-action: none;
@@ -3168,22 +3667,340 @@
         border: 0;
         display: block;
         background: #fff;
+        opacity: 1;
+        transform: none;
+        transition:
+          opacity var(--sk-handoff-dur) var(--sk-handoff-ease),
+          transform var(--sk-handoff-dur) var(--sk-handoff-ease);
       }
+      html.sk-on .dv:not([data-load="ready"]) iframe {
+        opacity: 0;
+        transform: scale(0.992);
+      }
+      /* --- SKELETON PRIMITIVES & HANDOFF LAYERS --- */
+      .sk-host {
+        position: relative;
+      }
+      .sk-layer {
+        position: absolute;
+        inset: 0;
+        z-index: 4;
+        pointer-events: none;
+        opacity: 0;
+        visibility: hidden;
+        transition:
+          opacity var(--sk-handoff-dur) var(--sk-handoff-ease),
+          visibility 0s linear var(--sk-handoff-dur);
+      }
+      html.sk-on .sk-host[data-load="loading"] .sk-layer,
+      html.sk-on .sk-host[data-load="slow"] .sk-layer {
+        opacity: 1;
+        visibility: visible;
+        transition:
+          opacity calc(var(--sk-handoff-dur) * 0.6) var(--sk-handoff-ease),
+          visibility 0s linear 0s;
+      }
+      html.sk-on .sk-host [data-sk-content] {
+        transition:
+          opacity var(--sk-handoff-dur) var(--sk-handoff-ease),
+          filter var(--sk-handoff-dur) var(--sk-handoff-ease),
+          transform var(--sk-handoff-dur) var(--sk-handoff-ease);
+      }
+      html.sk-on .sk-host[data-load="loading"] [data-sk-content],
+      html.sk-on .sk-host[data-load="slow"] [data-sk-content] {
+        opacity: 0;
+        filter: blur(var(--sk-content-blur));
+      }
+      html.sk-on .sk-host[data-load="ready"] [data-sk-content] {
+        opacity: 1;
+        filter: none;
+      }
+      .sk-bone {
+        position: relative;
+        overflow: hidden;
+        background: var(--sk-bg);
+        border-radius: var(--sk-radius-sm);
+      }
+      .sk-bone.strong {
+        background: var(--sk-bg-strong);
+      }
+      .sk-bone.pill {
+        border-radius: var(--sk-radius-pill);
+      }
+      .sk-bone.card {
+        border-radius: var(--sk-radius-md);
+      }
+      .sk-bone::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        transform: translateX(-100%);
+        background: linear-gradient(
+          90deg,
+          transparent 0%,
+          var(--sk-sheen) 50%,
+          transparent 100%
+        );
+        animation: sk-sweep var(--sk-shimmer-dur) var(--sk-shimmer-ease)
+          infinite;
+        animation-delay: calc(var(--i, 0) * var(--sk-stagger));
+        will-change: transform;
+      }
+      @keyframes sk-sweep {
+        to {
+          transform: translateX(100%);
+        }
+      }
+      /* Hero cutout skeleton */
+      .sk-hero {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-end;
+        padding: 28px 16px 8%;
+      }
+      .sk-hero .sk-hint {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: min(230px, 72%);
+        height: 14px;
+      }
+      .sk-hero .sk-sil {
+        width: min(260px, 62%);
+        height: 84%;
+        border: 1px solid var(--sk-border);
+        border-radius: 120px 120px 18px 18px;
+      }
+      /* About portrait skeleton */
+      .sk-xr {
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        background: var(--paper2);
+      }
+      .sk-xr-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+      }
+      .sk-xr-body {
+        position: relative;
+        flex: 1;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        padding-top: 14px;
+      }
+      .sk-xr-bust {
+        width: 58%;
+        height: 82%;
+        border-radius: 140px 140px 14px 14px;
+      }
+      .sk-xr-pt {
+        position: absolute;
+        height: 22px;
+        border: 1px solid var(--sk-border);
+      }
+      /* Skills IDE skeleton */
+      .sk-ide {
+        display: grid;
+        grid-template-columns: 200px 1fr;
+        background: var(--ink2);
+      }
+      .sk-ide-nav {
+        border-right: 1px solid var(--line);
+        padding: 18px 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .sk-ide-pane {
+        padding: 24px 26px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .sk-ide-foot {
+        margin-top: auto;
+        padding-top: 16px;
+        border-top: 1px dashed var(--line);
+      }
+      /* Release notes skeleton + swap handoff */
+      .sk-rn {
+        padding: clamp(24px, 4vw, 48px);
+        background: var(--ink);
+        border-radius: var(--r);
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .rn.sk-swap {
+        opacity: 0.45;
+        transform: translateY(3px);
+        transition:
+          opacity 180ms var(--sk-handoff-ease),
+          transform 180ms var(--sk-handoff-ease);
+      }
+      .rn {
+        transition:
+          opacity 280ms var(--sk-handoff-ease),
+          transform 280ms var(--sk-handoff-ease);
+      }
+      /* Live preview viewport skeleton (#ld upgraded) */
       .ld {
         position: absolute;
         inset: 0;
-        display: none;
-        align-items: center;
-        justify-content: center;
-        text-align: center;
-        padding: 30px;
-        background: var(--ink2);
-        color: #bdbdb9;
-        font: 14px/1.6 var(--mono);
-        z-index: 2;
-      }
-      .ld.e {
         display: flex;
+        flex-direction: column;
+        background: #151515;
+        color: #bdbdb9;
+        font: 13px/1.5 var(--mono);
+        z-index: 3;
+        pointer-events: none;
+        opacity: 0;
+        visibility: hidden;
+        transition:
+          opacity var(--sk-handoff-dur) var(--sk-handoff-ease),
+          visibility 0s linear var(--sk-handoff-dur);
+        --sk-bg: rgba(255, 255, 255, 0.06);
+        --sk-bg-strong: rgba(255, 255, 255, 0.12);
+        --sk-sheen: rgba(255, 255, 255, 0.16);
+        --sk-border: rgba(255, 255, 255, 0.1);
+      }
+      .dv[data-load="loading"] .ld,
+      .dv[data-load="slow"] .ld,
+      .ld.e {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transition:
+          opacity calc(var(--sk-handoff-dur) * 0.5) var(--sk-handoff-ease),
+          visibility 0s linear 0s;
+      }
+      .sk-app-chrome {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 18px;
+        border-bottom: 1px solid var(--sk-border);
+      }
+      .sk-app-dots {
+        display: flex;
+        gap: 6px;
+      }
+      .sk-app-dots i {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--sk-bg-strong);
+      }
+      .sk-app-body {
+        flex: 1;
+        padding: clamp(16px, 3vw, 28px);
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        overflow: hidden;
+      }
+      .sk-app-hero {
+        height: 36%;
+        min-height: 110px;
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        gap: 10px;
+        border: 1px solid var(--sk-border);
+      }
+      .sk-app-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        flex: 1;
+      }
+      .dv.mobile .sk-app-grid {
+        grid-template-columns: 1fr;
+      }
+      .dv.tablet .sk-app-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .sk-app-card {
+        border: 1px solid var(--sk-border);
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .sk-status-pill {
+        position: absolute;
+        left: 50%;
+        bottom: 18px;
+        transform: translateX(-50%);
+        width: min(90%, 480px);
+        background: rgba(20, 20, 20, 0.9);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: var(--sk-radius-md);
+        padding: 11px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        color: #e9e9e6;
+        font: 12.5px/1.45 var(--mono);
+      }
+      .sk-status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #e9e9e6;
+        flex: none;
+        animation: sk-pulse 1.4s ease-in-out infinite;
+      }
+      .sk-status-pill a {
+        color: #fff;
+        white-space: nowrap;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      @keyframes sk-pulse {
+        0%,
+        100% {
+          opacity: 0.3;
+        }
+        50% {
+          opacity: 1;
+        }
+      }
+      @media (max-width: 860px) {
+        .sk-ide {
+          grid-template-columns: 1fr;
+        }
+        .sk-ide-nav {
+          flex-direction: row;
+          border-right: 0;
+          border-bottom: 1px solid var(--line);
+        }
+        .sk-app-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .sk-bone::after,
+        .sk-status-dot {
+          animation: none !important;
+        }
+        .sk-layer,
+        html.sk-on .sk-host [data-sk-content],
+        .dv iframe,
+        .ld,
+        .rn {
+          transition-duration: 0.01s !important;
+        }
       }
       .beam,
       .dust {
@@ -3354,13 +4171,32 @@
           ><button class="btn" id="tg" aria-pressed="false">View source</button>
         </div>
       </div>
-      <div class="stage" id="stage">
-        <img class="sh" id="sh" src="./dev-cutout2.webp" alt="" /><img
+      <div class="stage sk-host" id="stage" data-load="loading" aria-busy="true">
+        <div class="sk-layer sk-hero" aria-hidden="true">
+          <span class="sk-bone pill sk-hint" style="--i: 0"></span>
+          <div class="sk-bone sk-sil" style="--i: 1"></div>
+        </div>
+        <img
+          class="sh"
+          id="sh"
+          src="./dev-cutout2.webp"
+          alt=""
+          width="537"
+          height="1000"
+          fetchpriority="high"
+          decoding="async"
+          data-sk-content
+        /><img
           class="fig"
           id="fig"
           src="./dev-cutout2.webp"
           alt="Bitanya seated on a stool, coding on a laptop"
-        /><span class="hint">Move your cursor. The light follows.</span>
+          width="537"
+          height="1000"
+          fetchpriority="high"
+          decoding="async"
+          data-sk-content
+        /><span class="hint" data-sk-content>Move your cursor. The light follows.</span>
       </div>
     </section>
 
@@ -3371,14 +4207,40 @@
       data-m="Hover the portrait. I’ll show you what’s underneath."
     >
       <div class="in ab">
-        <div class="xr" id="xr">
-          <img src="./portrait-cutout.webp" alt="" id="pi" /><canvas
+        <div class="xr sk-host" id="xr" data-load="loading" aria-busy="true">
+          <div class="sk-layer sk-xr" aria-hidden="true">
+            <div class="sk-xr-top">
+              <span class="sk-bone pill" style="--i: 0; width: 52%; height: 14px"></span>
+              <span class="sk-bone pill strong" style="--i: 1; width: 82px; height: 26px"></span>
+            </div>
+            <div class="sk-xr-body">
+              <div class="sk-bone strong sk-xr-bust" style="--i: 2"></div>
+              <span class="sk-bone pill sk-xr-pt" style="--i: 3; left: 44%; top: 8%; width: 38%"></span>
+              <span class="sk-bone pill sk-xr-pt" style="--i: 4; left: 6%; top: 38%; width: 34%"></span>
+              <span class="sk-bone pill sk-xr-pt" style="--i: 5; left: 50%; top: 72%; width: 36%"></span>
+            </div>
+          </div>
+          <img
+            src="./portrait-cutout.webp"
+            alt=""
+            id="pi"
+            width="720"
+            height="720"
+            decoding="async"
+          /><canvas
             id="ac"
             role="img"
             aria-label="Illustrated portrait of Bitanya, drawn in characters"
+            data-sk-content
           ></canvas>
-          <div class="lay">
-            <img src="./portrait-cutout.webp" alt="" />
+          <div class="lay" data-sk-content>
+            <img
+              src="./portrait-cutout.webp"
+              alt=""
+              width="720"
+              height="720"
+              decoding="async"
+            />
             <span class="pt" style="left: 44%; top: 6%"
               >Computer Science, HiLCoE. GPA 3.91</span
             ><span class="pt" style="left: 6%; top: 36%"
@@ -3387,8 +4249,8 @@
               >Addis Ababa, Ethiopia</span
             >
           </div>
-          <span class="tip">Move over it to reveal the real portrait</span
-          ><button class="md" id="am">Halftone</button>
+          <span class="tip" data-sk-content>Move over it to reveal the real portrait</span
+          ><button class="md" id="am" data-sk-content>Halftone</button>
         </div>
         <div>
           <p class="cap">Scene 2</p>
@@ -3439,9 +4301,28 @@
           Technologies I have worked with or studied. Pick a folder, then a
           tool.
         </p>
-        <div class="ide">
-          <div class="tree" role="tablist" id="tree"></div>
-          <div class="pane">
+        <div class="ide sk-host" id="ide" data-load="loading" aria-busy="true">
+          <div class="sk-layer sk-ide" aria-hidden="true">
+            <div class="sk-ide-nav">
+              <span class="sk-bone strong" style="--i: 0; width: 72%; height: 16px"></span>
+              <span class="sk-bone" style="--i: 1; width: 64%; height: 16px"></span>
+              <span class="sk-bone" style="--i: 2; width: 58%; height: 16px"></span>
+              <span class="sk-bone" style="--i: 3; width: 68%; height: 16px"></span>
+              <span class="sk-bone" style="--i: 4; width: 50%; height: 16px"></span>
+            </div>
+            <div class="sk-ide-pane">
+              <span class="sk-bone strong" style="--i: 1; width: 34%; height: 16px"></span>
+              <span class="sk-bone" style="--i: 2; width: 28%; height: 14px"></span>
+              <span class="sk-bone" style="--i: 3; width: 38%; height: 14px"></span>
+              <span class="sk-bone" style="--i: 4; width: 32%; height: 14px"></span>
+              <span class="sk-bone" style="--i: 5; width: 26%; height: 14px"></span>
+              <div class="sk-ide-foot">
+                <span class="sk-bone" style="--i: 6; width: 62%; height: 14px"></span>
+              </div>
+            </div>
+          </div>
+          <div class="tree" role="tablist" id="tree" data-sk-content></div>
+          <div class="pane" data-sk-content>
             <div id="pk"></div>
             <div class="ins" id="ins">Select a dependency to inspect it.</div>
           </div>
@@ -3466,10 +4347,44 @@
           </p>
           <div class="sgs" id="lvc"></div>
           <div class="fr">
-            <div class="dv desktop" id="dv">
-              <div class="ld" id="ld">
-                Waking the server. Free hosting can take up to 30 seconds on the
-                first load.<br />If nothing appears, use Open in new tab.
+            <div class="dv sk-host desktop" id="dv" data-load="loading" aria-busy="true">
+              <div class="ld" id="ld" role="status" aria-live="polite">
+                <div class="sk-app-chrome" aria-hidden="true">
+                  <div class="sk-app-dots"><i></i><i></i><i></i></div>
+                  <span class="sk-bone pill" style="--i: 0; width: 38%; height: 12px"></span>
+                  <span class="sk-bone pill strong" style="--i: 1; width: 72px; height: 22px; margin-left: auto"></span>
+                </div>
+                <div class="sk-app-body" aria-hidden="true">
+                  <div class="sk-app-hero card">
+                    <span class="sk-bone pill" style="--i: 1; width: 24%; height: 10px"></span>
+                    <span class="sk-bone strong" style="--i: 2; width: 58%; height: 26px"></span>
+                    <span class="sk-bone" style="--i: 3; width: 42%; height: 12px"></span>
+                  </div>
+                  <div class="sk-app-grid">
+                    <div class="sk-app-card card">
+                      <span class="sk-bone strong" style="--i: 2; width: 46%; height: 14px"></span>
+                      <span class="sk-bone" style="--i: 3; width: 88%; height: 10px"></span>
+                      <span class="sk-bone" style="--i: 4; width: 70%; height: 10px"></span>
+                    </div>
+                    <div class="sk-app-card card">
+                      <span class="sk-bone strong" style="--i: 3; width: 52%; height: 14px"></span>
+                      <span class="sk-bone" style="--i: 4; width: 84%; height: 10px"></span>
+                      <span class="sk-bone" style="--i: 5; width: 64%; height: 10px"></span>
+                    </div>
+                    <div class="sk-app-card card">
+                      <span class="sk-bone strong" style="--i: 4; width: 40%; height: 14px"></span>
+                      <span class="sk-bone" style="--i: 5; width: 90%; height: 10px"></span>
+                      <span class="sk-bone" style="--i: 6; width: 58%; height: 10px"></span>
+                    </div>
+                  </div>
+                </div>
+                <div class="sk-status-pill">
+                  <span style="display: flex; align-items: center; gap: 10px">
+                    <span class="sk-status-dot" aria-hidden="true"></span>
+                    <span id="ld-msg">Waking live preview… free host cold start can take up to 30s.</span>
+                  </span>
+                  <a id="ld-open" href="https://quizai-front.onrender.com" target="_blank" rel="noopener">Open tab ↗</a>
+                </div>
               </div>
               <iframe
                 id="if"
@@ -3661,6 +4576,11 @@
             )
             .join("") +
           `<div>] }</div>`;
+        const ide = $("ide");
+        if (ide && ide.dataset.load !== "ready") {
+          ide.dataset.load = "ready";
+          ide.setAttribute("aria-busy", "false");
+        }
       }
       skills();
       tree.onclick = (e) => {
@@ -3777,14 +4697,27 @@
         ],
       ];
       const vs = $("vs");
+      // release notes + skeleton swap handoff
+      let jrInit = false;
       function jr(i) {
         vs.innerHTML = V.map(
           (v, j) =>
             `<button role="tab" aria-selected="${i == j}" data-i="${j}"><b>${v[0]}</b><span>${v[2]}</span></button>`,
         ).join("");
-        const v = V[i];
-        $("rn").innerHTML =
-          `<p class="cap">${v[1]}</p><h3>${v[2]}</h3><div style="color:#a8a8a4">${v[3]}</div><ul>${v[4].map((x) => `<li>${x}</li>`).join("")}</ul>`;
+        const v = V[i],
+          rn = $("rn"),
+          paint = () => {
+            rn.innerHTML =
+              `<p class="cap">${v[1]}</p><h3>${v[2]}</h3><div style="color:#a8a8a4">${v[3]}</div><ul>${v[4].map((x) => `<li>${x}</li>`).join("")}</ul>`;
+            rn.classList.remove("sk-swap");
+          };
+        if (!jrInit || rm) {
+          jrInit = true;
+          paint();
+          return;
+        }
+        rn.classList.add("sk-swap");
+        setTimeout(paint, 140);
       }
       jr(0);
       vs.onclick = (e) => {
@@ -3830,9 +4763,19 @@
         .map((c) => `<button data-c="${c}">${c}</button>`)
         .join("");
       $("tch").onclick = (e) => e.target.dataset.c && run(e.target.dataset.c);
-      // live preview
+      // live preview + skeleton handoff state machine
       const LV = { p: 0, d: "desktop" };
-      let loaded = -1;
+      const SK_HOLD = rm ? 0 : 240;
+      let loaded = -1,
+        lvStart = 0,
+        lvSlowT = null,
+        lvMaxT = null,
+        lvHoldT = null;
+      function setLoadState(el, state) {
+        if (!el) return;
+        el.dataset.load = state;
+        el.setAttribute("aria-busy", state === "ready" ? "false" : "true");
+      }
       function lv() {
         $("lvc").innerHTML =
           P.map(
@@ -3847,15 +4790,47 @@
             )
             .join("") +
           `<a class="btn" href="${P[LV.p].l}" target="_blank" rel="noopener">Open in new tab</a>`;
-        $("dv").className = "dv " + LV.d;
+        const dv = $("dv");
+        dv.classList.remove("mobile", "tablet", "desktop");
+        dv.classList.add("sk-host", LV.d);
       }
       function ld() {
         if (loaded == LV.p) return;
         loaded = LV.p;
+        clearTimeout(lvSlowT);
+        clearTimeout(lvMaxT);
+        clearTimeout(lvHoldT);
+        lvStart = performance.now();
+        const dv = $("dv");
+        setLoadState(dv, "loading");
         $("ld").classList.add("e");
+        $("ld-msg").textContent =
+          `Booting ${P[LV.p].n}… free host cold start can take up to 30s.`;
+        $("ld-open").href = P[LV.p].l;
+        lvSlowT = setTimeout(() => {
+          if (dv.dataset.load !== "ready") {
+            setLoadState(dv, "slow");
+            $("ld-msg").textContent =
+              `Still waking ${P[LV.p].n}… you can also open it directly.`;
+          }
+        }, 7500);
+        lvMaxT = setTimeout(() => {
+          if (dv.dataset.load !== "ready") {
+            setLoadState(dv, "ready");
+            $("ld").classList.remove("e");
+          }
+        }, 25000);
         $("if").src = P[LV.p].l;
       }
-      $("if").onload = () => $("ld").classList.remove("e");
+      $("if").onload = () => {
+        clearTimeout(lvSlowT);
+        clearTimeout(lvMaxT);
+        const wait = Math.max(0, SK_HOLD - (performance.now() - lvStart));
+        lvHoldT = setTimeout(() => {
+          setLoadState($("dv"), "ready");
+          $("ld").classList.remove("e");
+        }, wait);
+      };
       lv();
       $("lvc").onclick = (e) => {
         const b = e.target.closest("button");
@@ -3883,10 +4858,39 @@
           }),
         { rootMargin: "300px" },
       ).observe($("live"));
-      // ascii portrait
+      // hero cutout skeleton handoff
+      (function () {
+        const stage = $("stage"),
+          t0 = performance.now(),
+          done = () => {
+            const wait =
+              fig.complete && fig.naturalWidth && performance.now() - t0 < 60
+                ? 0
+                : Math.max(0, SK_HOLD - (performance.now() - t0));
+            setTimeout(() => setLoadState(stage, "ready"), wait);
+          };
+        if (fig.complete && fig.naturalWidth) {
+          (fig.decode ? fig.decode().catch(() => {}) : Promise.resolve()).then(
+            done,
+          );
+        } else {
+          fig.addEventListener("load", done, { once: true });
+          fig.addEventListener("error", done, { once: true });
+          setTimeout(done, 2500);
+        }
+      })();
+      // ascii portrait + skeleton handoff
       let AM = "ascii";
       const pi = $("pi"),
-        ac = $("ac");
+        ac = $("ac"),
+        xrT0 = performance.now();
+      let xrReady = false;
+      function finishXr() {
+        if (xrReady) return;
+        xrReady = true;
+        const wait = Math.max(0, SK_HOLD - (performance.now() - xrT0));
+        setTimeout(() => setLoadState(xr, "ready"), wait);
+      }
       function ar() {
         if (!pi.naturalWidth) return;
         const W = xr.clientWidth,
@@ -3938,8 +4942,11 @@
               x.fill();
             }
           }
+        finishXr();
       }
       pi.complete ? ar() : (pi.onload = ar);
+      pi.addEventListener("error", finishXr, { once: true });
+      setTimeout(finishXr, 2500);
       addEventListener("resize", ar);
       document.fonts.ready.then(ar);
       $("am").onclick = (e) => {
