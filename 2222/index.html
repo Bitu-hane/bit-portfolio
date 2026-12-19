@@ -435,12 +435,61 @@
       /* about */
       .ab {
         display: grid;
-        grid-template-columns: 1fr;
-        gap: 0;
+        grid-template-columns: 0.85fr 1.15fr;
+        gap: clamp(28px, 6vw, 90px);
         align-items: start;
       }
+      .pt {
+        position: relative;
+        margin: 0;
+        background: var(--bg2);
+        border-radius: calc(var(--r) * 1.6);
+        aspect-ratio: 1;
+        width: 100%;
+        max-width: 520px;
+        overflow: hidden;
+        --mx: 0;
+        --my: 0;
+      }
+      .pt img {
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        width: 108%;
+        transform: translateX(-50%)
+          translate(calc(var(--mx) * -12px), calc(var(--my) * -6px));
+        transition: transform 0.3s ease-out;
+      }
+      .bdg {
+        position: absolute;
+        left: 14px;
+        top: 14px;
+        z-index: 3;
+        padding: 8px 14px;
+        border-radius: 99px;
+        background: var(--fg);
+        color: var(--bg);
+        font: 12px var(--mono);
+      }
+      .fch {
+        position: absolute;
+        z-index: 3;
+        padding: 6px 12px;
+        border-radius: 99px;
+        background: var(--card);
+        color: var(--fg);
+        font: 12px var(--mono);
+        box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.4);
+        animation: fch 6s ease-in-out var(--d) infinite;
+      }
+      @keyframes fch {
+        50% {
+          translate: 0 -10px;
+        }
+      }
       .pr {
-        position: static;
+        position: sticky;
+        top: 100px;
       }
       .bring {
         display: grid;
@@ -569,11 +618,6 @@
         top: calc(92px + var(--i) * 50px);
         margin-bottom: clamp(44px, 11vh, 130px);
         color: #1f1d22;
-        cursor: pointer;
-      }
-      .fd:focus-visible {
-        outline: 3px solid var(--ac);
-        outline-offset: 8px;
       }
       .fd:last-child {
         margin-bottom: 0;
@@ -1284,6 +1328,9 @@
         .nav .btn.sm {
           display: none;
         }
+        .pt {
+          max-width: none;
+        }
       }
 
       @media (prefers-reduced-motion: reduce) {
@@ -1316,6 +1363,17 @@
       }
       .hp:hover img {
         transform: scale(1.06);
+      }
+      .mono2 {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        font: 400 clamp(120px, 20vw, 260px)/1 var(--serif);
+        letter-spacing: -0.04em;
+        color: var(--fg);
+        transform: translate(calc(var(--mx) * -14px), calc(var(--my) * -8px));
+        transition: transform 0.3s ease-out;
       }
       .fc {
         border-color: var(--pc);
@@ -1529,6 +1587,9 @@
       }
       .tabs button {
         border-radius: 22px;
+      }
+      .pt {
+        border-radius: 36px;
       }
       #gb[hidden] {
         display: none;
@@ -2153,10 +2214,14 @@
 
       <section
         id="about"
-        data-m="Here’s a little about me and what I bring."
+        data-m="That’s me. Tap a role to see what I did there."
       >
         <div class="w">
           <div class="ab">
+            <figure class="pt rv" id="pt">
+              <span class="bdg">HiLCoE · GPA 3.91</span>
+              <div class="mono2" aria-hidden="true">BMS</div>
+            </figure>
             <div class="pr">
               <p class="k">About</p>
               <h2>Bitanya Moges Seyoum</h2>
@@ -2545,13 +2610,37 @@
         );
       }
       qr();
+      // about
+      const pt = $("pt");
+      pt.addEventListener("pointermove", (e) => {
+        const r = pt.getBoundingClientRect();
+        pt.style.setProperty(
+          "--mx",
+          ((e.clientX - r.left) / r.width - 0.5).toFixed(3),
+        );
+        pt.style.setProperty(
+          "--my",
+          ((e.clientY - r.top) / r.height - 0.5).toFixed(3),
+        );
+      });
+      pt.addEventListener("pointerleave", () => {
+        pt.style.setProperty("--mx", 0);
+        pt.style.setProperty("--my", 0);
+      });
+      ["React", "Node.js", "PostgreSQL", "Python", "Go"].forEach((t, i) => {
+        const c = document.createElement("span");
+        c.className = "fch";
+        c.textContent = t;
+        c.style.cssText = `left:${[8, 62, 6, 66, 36][i]}%;top:${[16, 24, 60, 70, 8][i]}%;--d:${i * 0.7}s`;
+        pt.appendChild(c);
+      });
       const X = [
         [
           "Teter Trading PLC",
           "Full-Stack Developer Intern",
-          "Jun 2026 – Present",
+          "Jun – Aug 2026",
           "Hands-on experience in application development workflows, contributing to technical solutions in an industry team.",
-          "Present",
+          "3 months",
           "as a full-stack intern",
           "T",
         ],
@@ -2629,8 +2718,7 @@
           fc: "#F0DEE2",
           ab: "linear-gradient(135deg,#fdf1f0,#f5d5d6 55%,#ecb8be)",
           wc: "#8f2744",
-          ph: "./wedding-event-planner-mockup.jpeg",
-          wide: true,
+          ph: "",
         },
       ];
       const ARCH = [
@@ -2665,7 +2753,7 @@
       const stack = $("stack");
       stack.innerHTML = P.map(
         (p, i) =>
-          `<article class="fd" tabindex="0" aria-label="Open ${p.n} case study" style="--i:${i};--fc:${p.fc}"><button class="tab" data-f="${i}" aria-label="Go to ${p.n}"><span>${p.n}</span></button><div class="fbd"><div class="fl"><p class="cat">${p.c}</p><h3>${p.n}</h3><p class="sb">${p.t}</p><p class="ds">${p.d}</p><div class="tg">${p.s.map((x) => `<span>${x}</span>`).join("")}</div><div class="row"><button class="btn f" data-cs="${i}">View case study</button><button class="btn" data-lv="${i}">Load live preview</button></div></div><div class="bg"><div class="bf">${CLIP}<div class="art${p.ph ? " has" : ""}${p.wide ? " wide" : ""}" style="--ab:${p.ab};--wc:${p.wc}"><div class="aw">${p.w}</div><div class="gps"><i class="gph"></i><i class="gph"></i><i class="gph"></i></div>${p.ph ? `<img class="pi" src="${p.ph}" alt="${p.n} screens">` : ""}</div></div></div></div></article>`,
+          `<article class="fd" style="--i:${i};--fc:${p.fc}"><button class="tab" data-f="${i}" aria-label="Go to ${p.n}"><span>${p.n}</span></button><div class="fbd"><div class="fl"><p class="cat">${p.c}</p><h3>${p.n}</h3><p class="sb">${p.t}</p><p class="ds">${p.d}</p><div class="tg">${p.s.map((x) => `<span>${x}</span>`).join("")}</div><div class="row"><button class="btn f" data-cs="${i}">View case study</button><button class="btn" data-lv="${i}">Load live preview</button></div></div><div class="bg"><div class="bf">${CLIP}<div class="art${p.ph ? " has" : ""}${p.wide ? " wide" : ""}" style="--ab:${p.ab};--wc:${p.wc}"><div class="aw">${p.w}</div><div class="gps"><i class="gph"></i><i class="gph"></i><i class="gph"></i></div>${p.ph ? `<img class="pi" src="${p.ph}" alt="${p.n} screens">` : ""}</div></div></div></div></article>`,
       ).join("");
       function exLive(i, b) {
         const art = stack.children[i].querySelector(".art");
@@ -2884,24 +2972,11 @@
         udVis();
       }
       stack.onclick = (e) => {
-        const card = e.target.closest(".fd");
-        if (!card) return;
-        const i = [...stack.children].indexOf(card);
         const b = e.target.closest("button");
-        if (b) {
-          if (b.dataset.f != null) jump(+b.dataset.f);
-          else if (b.dataset.cs != null) openCase(+b.dataset.cs);
-          else if (b.dataset.lv != null) exLive(+b.dataset.lv, b);
-          return;
-        }
-        if (i >= 0) openCase(i);
-      };
-      stack.onkeydown = (e) => {
-        if (e.target.matches(".fd") && (e.key === "Enter" || e.key === " ")) {
-          e.preventDefault();
-          const i = [...stack.children].indexOf(e.target);
-          if (i >= 0) openCase(i);
-        }
+        if (!b) return;
+        if (b.dataset.f != null) jump(+b.dataset.f);
+        else if (b.dataset.cs != null) openCase(+b.dataset.cs);
+        else if (b.dataset.lv != null) exLive(+b.dataset.lv, b);
       };
       // up / down
       function UDL() {
