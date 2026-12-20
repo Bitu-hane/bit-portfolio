@@ -569,6 +569,11 @@
         top: calc(92px + var(--i) * 50px);
         margin-bottom: clamp(44px, 11vh, 130px);
         color: #1f1d22;
+        cursor: pointer;
+      }
+      .fd:focus-visible {
+        outline: 3px solid var(--ac);
+        outline-offset: 8px;
       }
       .fd:last-child {
         margin-bottom: 0;
@@ -2660,7 +2665,7 @@
       const stack = $("stack");
       stack.innerHTML = P.map(
         (p, i) =>
-          `<article class="fd" style="--i:${i};--fc:${p.fc}"><button class="tab" data-f="${i}" aria-label="Go to ${p.n}"><span>${p.n}</span></button><div class="fbd"><div class="fl"><p class="cat">${p.c}</p><h3>${p.n}</h3><p class="sb">${p.t}</p><p class="ds">${p.d}</p><div class="tg">${p.s.map((x) => `<span>${x}</span>`).join("")}</div><div class="row"><button class="btn f" data-cs="${i}">View case study</button><button class="btn" data-lv="${i}">Load live preview</button></div></div><div class="bg"><div class="bf">${CLIP}<div class="art${p.ph ? " has" : ""}${p.wide ? " wide" : ""}" style="--ab:${p.ab};--wc:${p.wc}"><div class="aw">${p.w}</div><div class="gps"><i class="gph"></i><i class="gph"></i><i class="gph"></i></div>${p.ph ? `<img class="pi" src="${p.ph}" alt="${p.n} screens">` : ""}</div></div></div></div></article>`,
+          `<article class="fd" tabindex="0" aria-label="Open ${p.n} case study" style="--i:${i};--fc:${p.fc}"><button class="tab" data-f="${i}" aria-label="Go to ${p.n}"><span>${p.n}</span></button><div class="fbd"><div class="fl"><p class="cat">${p.c}</p><h3>${p.n}</h3><p class="sb">${p.t}</p><p class="ds">${p.d}</p><div class="tg">${p.s.map((x) => `<span>${x}</span>`).join("")}</div><div class="row"><button class="btn f" data-cs="${i}">View case study</button><button class="btn" data-lv="${i}">Load live preview</button></div></div><div class="bg"><div class="bf">${CLIP}<div class="art${p.ph ? " has" : ""}${p.wide ? " wide" : ""}" style="--ab:${p.ab};--wc:${p.wc}"><div class="aw">${p.w}</div><div class="gps"><i class="gph"></i><i class="gph"></i><i class="gph"></i></div>${p.ph ? `<img class="pi" src="${p.ph}" alt="${p.n} screens">` : ""}</div></div></div></div></article>`,
       ).join("");
       function exLive(i, b) {
         const art = stack.children[i].querySelector(".art");
@@ -2879,11 +2884,24 @@
         udVis();
       }
       stack.onclick = (e) => {
+        const card = e.target.closest(".fd");
+        if (!card) return;
+        const i = [...stack.children].indexOf(card);
         const b = e.target.closest("button");
-        if (!b) return;
-        if (b.dataset.f != null) jump(+b.dataset.f);
-        else if (b.dataset.cs != null) openCase(+b.dataset.cs);
-        else if (b.dataset.lv != null) exLive(+b.dataset.lv, b);
+        if (b) {
+          if (b.dataset.f != null) jump(+b.dataset.f);
+          else if (b.dataset.cs != null) openCase(+b.dataset.cs);
+          else if (b.dataset.lv != null) exLive(+b.dataset.lv, b);
+          return;
+        }
+        if (i >= 0) openCase(i);
+      };
+      stack.onkeydown = (e) => {
+        if (e.target.matches(".fd") && (e.key === "Enter" || e.key === " ")) {
+          e.preventDefault();
+          const i = [...stack.children].indexOf(e.target);
+          if (i >= 0) openCase(i);
+        }
       };
       // up / down
       function UDL() {
