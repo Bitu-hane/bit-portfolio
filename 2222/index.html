@@ -435,61 +435,12 @@
       /* about */
       .ab {
         display: grid;
-        grid-template-columns: 0.85fr 1.15fr;
-        gap: clamp(28px, 6vw, 90px);
+        grid-template-columns: 1fr;
+        gap: 0;
         align-items: start;
       }
-      .pt {
-        position: relative;
-        margin: 0;
-        background: var(--bg2);
-        border-radius: calc(var(--r) * 1.6);
-        aspect-ratio: 1;
-        width: 100%;
-        max-width: 520px;
-        overflow: hidden;
-        --mx: 0;
-        --my: 0;
-      }
-      .pt img {
-        position: absolute;
-        bottom: 0;
-        left: 50%;
-        width: 108%;
-        transform: translateX(-50%)
-          translate(calc(var(--mx) * -12px), calc(var(--my) * -6px));
-        transition: transform 0.3s ease-out;
-      }
-      .bdg {
-        position: absolute;
-        left: 14px;
-        top: 14px;
-        z-index: 3;
-        padding: 8px 14px;
-        border-radius: 99px;
-        background: var(--fg);
-        color: var(--bg);
-        font: 12px var(--mono);
-      }
-      .fch {
-        position: absolute;
-        z-index: 3;
-        padding: 6px 12px;
-        border-radius: 99px;
-        background: var(--card);
-        color: var(--fg);
-        font: 12px var(--mono);
-        box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.4);
-        animation: fch 6s ease-in-out var(--d) infinite;
-      }
-      @keyframes fch {
-        50% {
-          translate: 0 -10px;
-        }
-      }
       .pr {
-        position: sticky;
-        top: 100px;
+        position: static;
       }
       .bring {
         display: grid;
@@ -1328,9 +1279,6 @@
         .nav .btn.sm {
           display: none;
         }
-        .pt {
-          max-width: none;
-        }
       }
 
       @media (prefers-reduced-motion: reduce) {
@@ -1363,17 +1311,6 @@
       }
       .hp:hover img {
         transform: scale(1.06);
-      }
-      .mono2 {
-        position: absolute;
-        inset: 0;
-        display: grid;
-        place-items: center;
-        font: 400 clamp(120px, 20vw, 260px)/1 var(--serif);
-        letter-spacing: -0.04em;
-        color: var(--fg);
-        transform: translate(calc(var(--mx) * -14px), calc(var(--my) * -8px));
-        transition: transform 0.3s ease-out;
       }
       .fc {
         border-color: var(--pc);
@@ -1587,9 +1524,6 @@
       }
       .tabs button {
         border-radius: 22px;
-      }
-      .pt {
-        border-radius: 36px;
       }
       #gb[hidden] {
         display: none;
@@ -2214,14 +2148,10 @@
 
       <section
         id="about"
-        data-m="That’s me. Tap a role to see what I did there."
+        data-m="Here’s a little about me and what I bring."
       >
         <div class="w">
           <div class="ab">
-            <figure class="pt rv" id="pt">
-              <span class="bdg">HiLCoE · GPA 3.91</span>
-              <div class="mono2" aria-hidden="true">BMS</div>
-            </figure>
             <div class="pr">
               <p class="k">About</p>
               <h2>Bitanya Moges Seyoum</h2>
@@ -2610,30 +2540,6 @@
         );
       }
       qr();
-      // about
-      const pt = $("pt");
-      pt.addEventListener("pointermove", (e) => {
-        const r = pt.getBoundingClientRect();
-        pt.style.setProperty(
-          "--mx",
-          ((e.clientX - r.left) / r.width - 0.5).toFixed(3),
-        );
-        pt.style.setProperty(
-          "--my",
-          ((e.clientY - r.top) / r.height - 0.5).toFixed(3),
-        );
-      });
-      pt.addEventListener("pointerleave", () => {
-        pt.style.setProperty("--mx", 0);
-        pt.style.setProperty("--my", 0);
-      });
-      ["React", "Node.js", "PostgreSQL", "Python", "Go"].forEach((t, i) => {
-        const c = document.createElement("span");
-        c.className = "fch";
-        c.textContent = t;
-        c.style.cssText = `left:${[8, 62, 6, 66, 36][i]}%;top:${[16, 24, 60, 70, 8][i]}%;--d:${i * 0.7}s`;
-        pt.appendChild(c);
-      });
       const X = [
         [
           "Teter Trading PLC",
