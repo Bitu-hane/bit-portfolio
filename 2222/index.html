@@ -571,7 +571,7 @@
         padding-top: 6px;
         /* The last sticky card needs runway inside this container. Its bottom
            margin alone collapses outside the stack and stops it from sticking. */
-        padding-bottom: 100vh;
+        padding-bottom: clamp(240px, 32vh, 520px);
       }
       .fd {
         position: sticky;
@@ -585,6 +585,9 @@
       }
       .fd + .fd {
         margin-top: -35vh;
+      }
+      .fd:last-child {
+        margin-bottom: 0;
       }
       .fd:focus-visible {
         outline: 3px solid var(--ac);
