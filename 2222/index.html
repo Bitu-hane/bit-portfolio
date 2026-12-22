@@ -26,9 +26,9 @@
         --fg2: #665c57;
         --card: #fbf8f2;
         --line: rgba(65, 52, 49, 0.18);
-        --ac: #9A26FF;
-        --ac2: #E1D9DC;
-        --gold: #9A26FF;
+        --ac: #0F8B8D;
+        --ac2: #D9EEEB;
+        --gold: #0F8B8D;
         --r: 16px;
         --serif: "Instrument Serif", Georgia, serif;
         --sans: "Geist", system-ui, sans-serif;
@@ -435,61 +435,12 @@
       /* about */
       .ab {
         display: grid;
-        grid-template-columns: 0.85fr 1.15fr;
-        gap: clamp(28px, 6vw, 90px);
+        grid-template-columns: 1fr;
+        gap: 0;
         align-items: start;
       }
-      .pt {
-        position: relative;
-        margin: 0;
-        background: var(--bg2);
-        border-radius: calc(var(--r) * 1.6);
-        aspect-ratio: 1;
-        width: 100%;
-        max-width: 520px;
-        overflow: hidden;
-        --mx: 0;
-        --my: 0;
-      }
-      .pt img {
-        position: absolute;
-        bottom: 0;
-        left: 50%;
-        width: 108%;
-        transform: translateX(-50%)
-          translate(calc(var(--mx) * -12px), calc(var(--my) * -6px));
-        transition: transform 0.3s ease-out;
-      }
-      .bdg {
-        position: absolute;
-        left: 14px;
-        top: 14px;
-        z-index: 3;
-        padding: 8px 14px;
-        border-radius: 99px;
-        background: var(--fg);
-        color: var(--bg);
-        font: 12px var(--mono);
-      }
-      .fch {
-        position: absolute;
-        z-index: 3;
-        padding: 6px 12px;
-        border-radius: 99px;
-        background: var(--card);
-        color: var(--fg);
-        font: 12px var(--mono);
-        box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.4);
-        animation: fch 6s ease-in-out var(--d) infinite;
-      }
-      @keyframes fch {
-        50% {
-          translate: 0 -10px;
-        }
-      }
       .pr {
-        position: sticky;
-        top: 100px;
+        position: static;
       }
       .bring {
         display: grid;
@@ -602,7 +553,13 @@
       #work {
         background: #f6f6f7;
         overflow: visible;
+        cursor: pointer;
       }
+      #work > .w {
+        max-width: none;
+        padding-inline: clamp(24px, 3.8vw, 56px);
+      }
+      #work * { cursor: pointer; }
       [data-t="dark"] #work {
         background: var(--bg);
       }
@@ -612,15 +569,26 @@
       .stack {
         position: relative;
         padding-top: 6px;
+        /* The last sticky card needs runway inside this container. Its bottom
+           margin alone collapses outside the stack and stops it from sticking. */
+        padding-bottom: 100vh;
       }
       .fd {
         position: sticky;
         top: calc(92px + var(--i) * 50px);
-        margin-bottom: clamp(44px, 11vh, 130px);
+        z-index: calc(10 + var(--i));
+        /* Keep each card in view for a full scroll beat before the next one
+           slides over it. */
+        margin-bottom: 70vh;
         color: #1f1d22;
+        cursor: pointer;
       }
-      .fd:last-child {
-        margin-bottom: 0;
+      .fd + .fd {
+        margin-top: -35vh;
+      }
+      .fd:focus-visible {
+        outline: 3px solid var(--ac);
+        outline-offset: 8px;
       }
       .tab {
         position: relative;
@@ -655,8 +623,8 @@
       .fbd {
         position: relative;
         background: var(--fc);
-        border-radius: clamp(26px, 4vw, 52px);
-        padding: clamp(26px, 5vw, 72px);
+        border-radius: clamp(30px, 3vw, 44px);
+        padding: clamp(30px, 3.2vw, 50px);
         display: grid;
         grid-template-columns: 1fr 1.25fr;
         gap: clamp(20px, 4vw, 60px);
@@ -869,6 +837,7 @@
       @media (max-width: 860px) {
         .fd {
           top: calc(80px + var(--i) * 42px);
+          margin-bottom: 70vh;
         }
         .tab {
           height: 46px;
@@ -1328,9 +1297,6 @@
         .nav .btn.sm {
           display: none;
         }
-        .pt {
-          max-width: none;
-        }
       }
 
       @media (prefers-reduced-motion: reduce) {
@@ -1363,17 +1329,6 @@
       }
       .hp:hover img {
         transform: scale(1.06);
-      }
-      .mono2 {
-        position: absolute;
-        inset: 0;
-        display: grid;
-        place-items: center;
-        font: 400 clamp(120px, 20vw, 260px)/1 var(--serif);
-        letter-spacing: -0.04em;
-        color: var(--fg);
-        transform: translate(calc(var(--mx) * -14px), calc(var(--my) * -8px));
-        transition: transform 0.3s ease-out;
       }
       .fc {
         border-color: var(--pc);
@@ -1433,7 +1388,7 @@
         gap: 12px;
         padding: 6px 6px 6px 22px;
         border-radius: 99px;
-        background: linear-gradient(135deg, #E1D9DC, #9A26FF);
+        background: linear-gradient(135deg, #D9EEEB, #0F8B8D);
         color: #fff;
         text-decoration: none;
         font-weight: 500;
@@ -1478,7 +1433,7 @@
         transform: scale(1.08);
       }
       #up {
-        background: linear-gradient(135deg, #E1D9DC, #9A26FF);
+        background: linear-gradient(135deg, #D9EEEB, #0F8B8D);
         color: #fff;
       }
       #dn {
@@ -1566,13 +1521,13 @@
         font-weight: 500;
       }
       .btn.f {
-        background: linear-gradient(135deg, #E1D9DC, #9A26FF);
+        background: linear-gradient(135deg, #D9EEEB, #0F8B8D);
         border-color: transparent;
         color: #fff;
         box-shadow: 0 8px 18px -8px rgba(154, 38, 255, 0.45);
       }
       .btn.f:hover {
-        background: linear-gradient(135deg, #E1D9DC, #9A26FF);
+        background: linear-gradient(135deg, #D9EEEB, #0F8B8D);
         border-color: transparent;
         color: #fff;
       }
@@ -1587,9 +1542,6 @@
       }
       .tabs button {
         border-radius: 22px;
-      }
-      .pt {
-        border-radius: 36px;
       }
       #gb[hidden] {
         display: none;
@@ -1651,6 +1603,14 @@
       body.cs-on #ctg {
         display: inline-flex;
       }
+      body.cs-on #cnav a:first-child {
+        background: transparent;
+        color: #55535a;
+        box-shadow: none;
+      }
+      [data-t="dark"].cs-on #cnav a:first-child {
+        color: var(--fg2);
+      }
       #cnav #ct {
         background: #fff;
         color: #1f1d22;
@@ -1667,6 +1627,10 @@
         border-radius: 0 0 clamp(36px, 7vw, 96px) clamp(36px, 7vw, 96px);
         padding: clamp(110px, 14vw, 150px) 0 clamp(44px, 6vw, 90px);
       }
+      .cs-h.cs-h-green { color: #f6f6f7; }
+      .cs-h.cs-h-green .cs-crumb,
+      .cs-h.cs-h-green .cs-cat { color: rgba(246, 246, 247, 0.78); }
+      .cs-h.cs-h-green .cs-crumb a:hover { color: #fff; }
       .cs-hg {
         display: grid;
         grid-template-columns: 1fr 1.1fr;
@@ -1937,7 +1901,7 @@
         gap: 14px;
         padding: 8px 8px 8px 30px;
         border-radius: 99px;
-        background: linear-gradient(135deg, #E1D9DC, #9A26FF);
+        background: linear-gradient(135deg, #D9EEEB, #0F8B8D);
         color: #fff;
         text-decoration: none;
         font: 500 20px var(--head);
@@ -1948,7 +1912,7 @@
         height: 50px;
         border-radius: 50%;
         background: #fff;
-        color: #9A26FF;
+        color: #0F8B8D;
         display: grid;
         place-items: center;
         font-style: normal;
@@ -2102,8 +2066,22 @@
         }
       }
 
-      #heroPortrait{position:relative}
-      #heroPortrait>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:bottom;transform:none;transition:opacity .55s,filter .55s}
+      /* Centered hero composition */
+      .hero{height:100svh;min-height:100svh;padding:clamp(80px,10vh,108px) 0 14px;display:flex;align-items:center;overflow:hidden}
+      .hero>.w{width:100%}
+      .hg{grid-template-columns:minmax(0,1fr);gap:clamp(8px,1.8vh,18px);justify-items:center;text-align:center}
+      .hg>div{width:min(100%,850px);display:flex;flex-direction:column;align-items:center;order:2}
+      .hg .k{letter-spacing:.12em}
+      .hg h1{max-width:15ch;font-size:clamp(34px,5vw,64px);line-height:.96;text-wrap:balance;margin-bottom:.18em}
+      .hg .rwrap{display:block}
+      .hg .lede{max-width:56ch;font-size:clamp(14px,1.25vw,17px);line-height:1.4;margin-bottom:12px}
+      .hg .row{justify-content:center}
+      #heroPortrait{order:1;width:min(100%,620px);height:min(34svh,300px);aspect-ratio:auto;margin:0 auto;position:relative;display:grid;place-items:center;overflow:visible;border-radius:0;background:transparent;box-shadow:none}
+      #heroPortrait>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;transform:none;transition:opacity .55s,filter .55s}
+      #heroPortrait figcaption{left:16px;bottom:16px}
+      #heroAsciiToggle{right:16px;bottom:16px}
+      .hero .steps{margin-top:clamp(16px,3vh,30px)}
+      @media(max-height:720px){.hero{min-height:0;padding-top:82px;padding-bottom:12px}.hg{gap:6px}#heroPortrait{height:27svh}.hg h1{font-size:clamp(30px,4.3vw,52px)}.hg .lede{font-size:14px;margin-bottom:8px}.hero .steps{margin-top:12px}}
       #heroAscii{position:absolute;inset:0;width:100%;height:100%;z-index:2;opacity:0;pointer-events:none;transition:opacity .45s;color:var(--fg)}
       #heroPortrait.ascii>img{opacity:0;filter:blur(8px)}
       #heroPortrait.ascii>#heroAscii{opacity:1}
@@ -2214,14 +2192,10 @@
 
       <section
         id="about"
-        data-m="That’s me. Tap a role to see what I did there."
+        data-m="Here’s a little about me and what I bring."
       >
         <div class="w">
           <div class="ab">
-            <figure class="pt rv" id="pt">
-              <span class="bdg">HiLCoE · GPA 3.91</span>
-              <div class="mono2" aria-hidden="true">BMS</div>
-            </figure>
             <div class="pr">
               <p class="k">About</p>
               <h2>Bitanya Moges Seyoum</h2>
@@ -2265,8 +2239,8 @@
             <p class="k">Case studies</p>
             <h2>Selected work</h2>
             <p style="color: var(--fg2); max-width: 52ch">
-              Two products I built, both live. Open the case study, or load the
-              live preview right inside the card.
+              Three products I built, each with its own case study. Open a case
+              study, or load the live preview right inside the card.
             </p>
           </div>
           <div class="stack" id="stack"></div>
@@ -2316,7 +2290,7 @@
                 rel="noopener"
                 >GitHub</a
               ><a
-                href="https://linkedin.com/in/your-username"
+                href="https://www.linkedin.com/in/bitanya-moges-4730012b9/"
                 target="_blank"
                 rel="noopener"
                 >LinkedIn</a
@@ -2337,8 +2311,7 @@
           >
         </nav>
         <div class="fb">
-          <span>© 2026 Bitanya Moges Seyoum. All rights reserved.</span
-          ><span>Updated 19 Dec 2026</span>
+          <span>© 2026 Bitanya Moges Seyoum. All rights reserved.</span>
         </div>
         <div class="wm">Bitanya<span>.</span></div>
       </div>
@@ -2418,7 +2391,7 @@
       const L = {
         email: "you@example.com",
         github: "https://github.com/Bitu-hane",
-        linkedin: "https://linkedin.com/in/your-username",
+        linkedin: "https://www.linkedin.com/in/bitanya-moges-4730012b9/",
       };
       function toast(m) {
         const t = $("toast");
@@ -2511,7 +2484,7 @@
       } catch (e) {}
       // nav
       const secs = [...document.querySelectorAll("main>section")],
-        links = [...document.querySelectorAll(".nav nav a")],
+        links = [...document.querySelectorAll("#mnav a")],
         bub = $("bub");
       const nio = new IntersectionObserver(
         (es) =>
@@ -2610,37 +2583,13 @@
         );
       }
       qr();
-      // about
-      const pt = $("pt");
-      pt.addEventListener("pointermove", (e) => {
-        const r = pt.getBoundingClientRect();
-        pt.style.setProperty(
-          "--mx",
-          ((e.clientX - r.left) / r.width - 0.5).toFixed(3),
-        );
-        pt.style.setProperty(
-          "--my",
-          ((e.clientY - r.top) / r.height - 0.5).toFixed(3),
-        );
-      });
-      pt.addEventListener("pointerleave", () => {
-        pt.style.setProperty("--mx", 0);
-        pt.style.setProperty("--my", 0);
-      });
-      ["React", "Node.js", "PostgreSQL", "Python", "Go"].forEach((t, i) => {
-        const c = document.createElement("span");
-        c.className = "fch";
-        c.textContent = t;
-        c.style.cssText = `left:${[8, 62, 6, 66, 36][i]}%;top:${[16, 24, 60, 70, 8][i]}%;--d:${i * 0.7}s`;
-        pt.appendChild(c);
-      });
       const X = [
         [
           "Teter Trading PLC",
           "Full-Stack Developer Intern",
-          "Jun – Aug 2026",
+          "Jun 2026 – Present",
           "Hands-on experience in application development workflows, contributing to technical solutions in an industry team.",
-          "3 months",
+          "Present",
           "as a full-stack intern",
           "T",
         ],
@@ -2700,7 +2649,7 @@
           s: ["LLM integration", "Node.js"],
           l: "https://quizai-front.onrender.com",
           r: "https://github.com/Bitu-hane/QuizAI",
-          fc: "#EBE2C9",
+          fc: "#1C7C84",
           ab: "linear-gradient(135deg,#0c2e2c,#177c75 62%,#2aa198)",
           wc: "#F4E9CF",
           ph: "./quizai-mockup.jpeg",
@@ -2718,7 +2667,27 @@
           fc: "#F0DEE2",
           ab: "linear-gradient(135deg,#fdf1f0,#f5d5d6 55%,#ecb8be)",
           wc: "#8f2744",
-          ph: "",
+          ph: "./wedding-event-planner-mockup.jpeg",
+          wide: true,
+        },
+        {
+          n: "DORGA Cosmetics",
+          w: "DORGA<br>Cosmetics",
+          c: "Beauty · E-commerce",
+          t: "Ethiopian botanical hair and skin care",
+          d: "A storefront and brand site for Ethiopian botanical hair and skin care, showcasing ingredient-led oils and styling pomades for everyday routines.",
+          s: ["HTML", "Bootstrap", "jQuery", "Swiper"],
+          l: "https://dorgacosmetics.com/",
+          r: null,
+          site: true,
+          hosting: "dorgacosmetics.com",
+          platform: "Brand storefront",
+          source: "Not provided",
+          fc: "#F5F0E7",
+          ab: "linear-gradient(135deg,#f7e9d8,#d5a879 58%,#75503d)",
+          wc: "#49352C",
+          ph: "./dorga-cosmetics-mockup.jpeg",
+          wide: true,
         },
       ];
       const ARCH = [
@@ -2747,13 +2716,18 @@
           ],
           ["Data layer", "Where events, vendors and schedules are kept."],
         ],
+        [
+          ["Static HTML", "A lightweight storefront that presents the DORGA brand and product range."],
+          ["Bootstrap", "Responsive page layout and styling for desktop and mobile screens."],
+          ["Front-end interactions", "Swiper sliders and jQuery-powered interface behavior."],
+        ],
       ];
       const CLIP =
         '<svg class="clip" viewBox="0 0 26 92" fill="none" stroke-linecap="round"><path d="M10 66V22a7 7 0 0 1 14 0v48a12 12 0 0 1-24 0V30" stroke="#9aa1ab" stroke-width="3.4"/><path d="M10 66V22a7 7 0 0 1 14 0" stroke="#e6e9ee" stroke-width="1.2"/></svg>';
       const stack = $("stack");
       stack.innerHTML = P.map(
         (p, i) =>
-          `<article class="fd" style="--i:${i};--fc:${p.fc}"><button class="tab" data-f="${i}" aria-label="Go to ${p.n}"><span>${p.n}</span></button><div class="fbd"><div class="fl"><p class="cat">${p.c}</p><h3>${p.n}</h3><p class="sb">${p.t}</p><p class="ds">${p.d}</p><div class="tg">${p.s.map((x) => `<span>${x}</span>`).join("")}</div><div class="row"><button class="btn f" data-cs="${i}">View case study</button><button class="btn" data-lv="${i}">Load live preview</button></div></div><div class="bg"><div class="bf">${CLIP}<div class="art${p.ph ? " has" : ""}${p.wide ? " wide" : ""}" style="--ab:${p.ab};--wc:${p.wc}"><div class="aw">${p.w}</div><div class="gps"><i class="gph"></i><i class="gph"></i><i class="gph"></i></div>${p.ph ? `<img class="pi" src="${p.ph}" alt="${p.n} screens">` : ""}</div></div></div></div></article>`,
+          `<article class="fd" tabindex="0" aria-label="Open ${p.n} case study" style="--i:${i};--fc:${p.fc}"><button class="tab" data-f="${i}" aria-label="Go to ${p.n}"><span>${p.n}</span></button><div class="fbd"><div class="fl"><p class="cat">${p.c}</p><h3>${p.n}</h3><p class="sb">${p.t}</p><div class="row"><button class="btn f" data-cs="${i}">View case study</button><button class="btn" data-lv="${i}">Load live preview</button></div><p class="ds">${p.d}</p><div class="tg">${p.s.map((x) => `<span>${x}</span>`).join("")}</div></div><div class="bg"><div class="bf">${CLIP}<div class="art${p.ph ? " has" : ""}${p.wide ? " wide" : ""}" style="--ab:${p.ab};--wc:${p.wc}"><div class="aw">${p.w}</div><div class="gps"><i class="gph"></i><i class="gph"></i><i class="gph"></i></div>${p.ph ? `<img class="pi" src="${p.ph}" alt="${p.n} screens">` : ""}</div></div></div></div></article>`,
       ).join("");
       function exLive(i, b) {
         const art = stack.children[i].querySelector(".art");
@@ -2777,14 +2751,12 @@
         art.appendChild(f);
       }
       function jump(i) {
-        const f0 = stack.children[0],
-          h = f0.offsetHeight,
-          mg = parseFloat(getComputedStyle(f0).marginBottom) || 0,
-          top = stack.getBoundingClientRect().top + scrollY,
-          off =
-            (innerWidth <= 860 ? 80 : 92) + i * (innerWidth <= 860 ? 42 : 50);
+        const top =
+          stack.children[i].getBoundingClientRect().top +
+          scrollY -
+          (innerWidth <= 860 ? 80 : 92);
         scrollTo({
-          top: Math.max(0, top + i * (h + mg) - off + 2),
+          top: Math.max(0, top + 2),
           behavior: rm ? "auto" : "smooth",
         });
       }
@@ -2802,6 +2774,12 @@
           ctx: "The Wedding Event Planner is a full-stack application for planning wedding events. It brings vendor coordination, schedules and workflows into one place, built with React on the front end and Node.js with Express on the server.",
           quote: "Events, vendors and schedules, all in one place.",
         },
+        {
+          id: "dorga",
+          cat: "Botanical beauty storefront",
+          ctx: "DORGA Cosmetics is an Ethiopian hair and skin care brand based in Addis Ababa. The website presents its botanical products, ingredient stories, promotions and paths to shop or follow the brand.",
+          quote: "Rooted in Ethiopian botanicals, made for everyday care.",
+        },
       ];
       const ART = (p) =>
         `<div class="bg"><div class="bf">${CLIP}<div class="art${p.ph ? " has" : ""}${p.wide ? " wide" : ""}" style="--ab:${p.ab};--wc:${p.wc}"><div class="aw">${p.w}</div><div class="gps"><i class="gph"></i><i class="gph"></i><i class="gph"></i></div>${p.ph ? `<img class="pi" src="${p.ph}" alt="${p.n} screens">` : ""}</div></div></div>`;
@@ -2818,20 +2796,21 @@
           facts = [
             ["Role", "Software developer"],
             ["Stack", p.s.join(", ")],
-            ["Platform", "Web app"],
+            ["Platform", p.platform || "Web app"],
             ["Status", "Live"],
-            ["Hosting", "Render"],
-            ["Source", "On GitHub"],
+            ["Hosting", p.hosting || "Render"],
+            ["Source", p.source || "On GitHub"],
           ];
         $("csp").innerHTML =
-          `<div class="cs-s" data-l="Overview"><header class="cs-h" style="--tint:${p.fc}"><div class="w"><p class="cs-crumb"><a href="#home">Home</a> / ${p.n}</p><div class="cs-hg"><div><p class="cs-cat">${c.cat}</p><h1 class="cs-title">${p.w.replace("<br>", " ")}</h1><p class="cs-sum">${p.d}</p></div>${ART(p)}</div></div></header><div class="w"><div class="cs-facts rvc">${facts.map((f) => `<div><b>${f[0]}</b><span>${f[1]}</span></div>`).join("")}</div></div></div>
+          `<div class="cs-s" data-l="Overview"><header class="cs-h${p.n === "AI Quiz Engine" ? " cs-h-green" : ""}" style="--tint:${p.fc}"><div class="w"><p class="cs-crumb"><a href="#home">Home</a> / ${p.n}</p><div class="cs-hg"><div><p class="cs-cat">${c.cat}</p><h1 class="cs-title">${p.w.replace("<br>", " ")}</h1><p class="cs-sum">${p.d}</p></div>${ART(p)}</div></div></header><div class="w"><div class="cs-facts rvc">${facts.map((f) => `<div><b>${f[0]}</b><span>${f[1]}</span></div>`).join("")}</div></div></div>
 <section class="cs-s cs-sec" data-l="Context"><div class="w"><div class="cs-two"><div><p class="cs-num">02</p><h2>Context</h2></div><div class="rvc"><p class="cs-lead">${c.ctx}</p><blockquote class="cs-quote">${c.quote}</blockquote></div></div></div></section>
-<section class="cs-s cs-sec" data-l="Live project"><div class="w"><p class="cs-num">03</p><h2>The live project</h2><div class="cs-view rvc" style="--tint:${p.fc}"><div class="cvh"><div class="cvt"><span class="cvi">&lt;/&gt;</span><div><p class="cvk">Live app</p><p class="cvn">${p.n} live preview</p></div></div><div class="cvr"><div class="seg" id="seg"><button data-m="scaled" aria-pressed="true">Live preview</button><a href="${p.l}" target="_blank" rel="noopener">Open live app ↗</a></div><a class="pill" href="${p.r}" target="_blank" rel="noopener">View on GitHub<i>↗</i></a></div></div><div class="cvc" id="cvc" data-m="scaled"><div class="cvp" id="cvp"><button class="btn f" id="cvl">Load live preview</button><p>Free hosting can take up to a minute to wake the server.</p></div></div></div></div></section>
+<section class="cs-s cs-sec" data-l="Live project"><div class="w"><p class="cs-num">03</p><h2>The live project</h2><div class="cs-view rvc" style="--tint:${p.fc}"><div class="cvh"><div class="cvt"><span class="cvi">&lt;/&gt;</span><div><p class="cvk">Live app</p><p class="cvn">${p.n} live preview</p></div></div><div class="cvr"><div class="seg" id="seg"><button data-m="scaled" aria-pressed="true">Live preview</button><a href="${p.l}" target="_blank" rel="noopener">Open live app ↗</a></div>${p.r ? `<a class="pill" href="${p.r}" target="_blank" rel="noopener">View on GitHub<i>↗</i></a>` : ""}</div></div><div class="cvc" id="cvc" data-m="scaled"><div class="cvp" id="cvp"><button class="btn f" id="cvl">Load live preview</button><p>Free hosting can take up to a minute to wake the server.</p></div></div></div></div></section>
 <section class="cs-s cs-sec" data-l="Architecture"><div class="w"><p class="cs-num">04</p><h2>How it’s built</h2><div class="cs-card rvc"><p class="csh">Move over the stack, tap a layer.</p><div class="csa"><div class="cs3" id="cs3"><div class="csr" id="csr">${A.map((a, j) => `<button class="csl${j ? "" : " on"}" style="--z:${A.length - 1 - j}" data-j="${j}">${a[0]}</button>`).join("")}</div></div><div class="csd" id="csd" aria-live="polite"><h4>${A[0][0]}</h4><p>${A[0][1]}</p></div></div></div></div></section>
-<section class="cs-s cs-sec" data-l="Outcome"><div class="w"><div class="cs-out"><div><p class="cs-num">05</p><h2>Outcome</h2></div><div class="cs-act"><a class="cs-btn" href="${p.l}" target="_blank" rel="noopener">Open live app<i>→</i></a><p class="cs-note">Live on Render.</p></div></div><div class="cs-mets"><div class="cs-met rvc"><b>Live</b><small>Deployed and running</small><p>Open the app and use it. It is running online, not a mockup.</p></div><div class="cs-met rvc"><b>Open</b><small>Source on GitHub</small><p>Read the code and see how it is put together.</p></div></div></div></section>
+<section class="cs-s cs-sec" data-l="Outcome"><div class="w"><div class="cs-out"><div><p class="cs-num">05</p><h2>Outcome</h2></div><div class="cs-act"><a class="cs-btn" href="${p.l}" target="_blank" rel="noopener">Open live app<i>→</i></a><p class="cs-note">${p.hosting ? `Live at ${p.hosting}.` : "Live on Render."}</p></div></div><div class="cs-mets"><div class="cs-met rvc"><b>Live</b><small>Available online</small><p>${p.site ? "Explore the product range and brand experience on the live site." : "Open the app and use it. It is running online, not a mockup."}</p></div><div class="cs-met rvc"><b>${p.site ? "Static site" : "Open source"}</b><small>${p.site ? "Front-end website" : "Source on GitHub"}</small><p>${p.site ? "Built with HTML, Bootstrap and front-end JavaScript." : "Read the code and see how it is put together."}</p></div></div></div></section>
 <section class="cs-s cs-sec" data-l="Next"><div class="w"><p class="cs-num">06</p><h2>Next projects</h2><div class="cs-next">${P.map((q, j) => (j == i ? "" : `<a class="cs-nc rvc" href="#case-${CX[j].id}" style="--fc:${q.fc}"><span class="nca">→</span><p class="cs-cat">${CX[j].cat}</p><h3>${q.n}</h3><p>${q.t}</p>${ART(q)}</a>`)).join("")}<a class="cs-nc rvc" href="#contact" style="--fc:#D6E8EC"><span class="nca">→</span><p class="cs-cat">Get in touch</p><h3>Let’s talk</h3><p>Looking for a developer? Send me a note about what you’re building.</p></a></div></div></section><div class="cs-end"></div>`;
-        $("ctg").href = p.r;
-        $("ctg").title = "View " + p.n + " on GitHub";
+        $("ctg").href = p.r || p.l;
+        $("ctg").title = p.site ? "Visit " + p.n : "View " + p.n + " on GitHub";
+        $("ctg").innerHTML = p.site ? "Visit website<i>↗</i>" : "GitHub<i>↗</i>";
         csSecs = [...$("csp").querySelectorAll(".cs-s")];
         $("dots").innerHTML = csSecs
           .map(
@@ -2962,21 +2941,39 @@
           scrollTo(0, 0);
           csSpy();
           $("csp").focus({ preventScroll: true });
-        } else if (wasCase) {
-          const t = $(location.hash.slice(1));
-          requestAnimationFrame(() => {
-            t ? t.scrollIntoView() : scrollTo(0, 0);
-          });
+        } else {
+          $("ctg").href = "https://github.com/Bitu-hane";
+          $("ctg").title = "View my GitHub";
+          $("ctg").innerHTML = "GitHub<i>↗</i>";
+          if (wasCase) {
+            const t = $(location.hash.slice(1));
+            requestAnimationFrame(() => {
+              t ? t.scrollIntoView() : scrollTo(0, 0);
+            });
+          }
         }
         wasCase = on;
         udVis();
       }
       stack.onclick = (e) => {
+        const card = e.target.closest(".fd");
+        if (!card) return;
+        const i = [...stack.children].indexOf(card);
         const b = e.target.closest("button");
-        if (!b) return;
-        if (b.dataset.f != null) jump(+b.dataset.f);
-        else if (b.dataset.cs != null) openCase(+b.dataset.cs);
-        else if (b.dataset.lv != null) exLive(+b.dataset.lv, b);
+        if (b) {
+          if (b.dataset.f != null) jump(+b.dataset.f);
+          else if (b.dataset.cs != null) openCase(+b.dataset.cs);
+          else if (b.dataset.lv != null) exLive(+b.dataset.lv, b);
+          return;
+        }
+        if (i >= 0) openCase(i);
+      };
+      stack.onkeydown = (e) => {
+        if (e.target.matches(".fd") && (e.key === "Enter" || e.key === " ")) {
+          e.preventDefault();
+          const i = [...stack.children].indexOf(e.target);
+          if (i >= 0) openCase(i);
+        }
       };
       // up / down
       function UDL() {
