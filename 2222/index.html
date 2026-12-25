@@ -435,9 +435,23 @@
       /* about */
       .ab {
         display: grid;
-        grid-template-columns: 1fr;
-        gap: 0;
+        grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+        gap: clamp(28px, 5vw, 72px);
         align-items: start;
+      }
+      .about-video {
+        min-width: 0;
+        overflow: hidden;
+        aspect-ratio: 16 / 9;
+        border: 1px solid var(--line);
+        border-radius: calc(var(--r) * 1.4);
+        background: var(--bg);
+      }
+      .about-video video {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
       }
       .pr {
         position: static;
@@ -2238,6 +2252,15 @@
       >
         <div class="w">
           <div class="ab">
+            <div class="about-video">
+              <video autoplay muted loop playsinline preload="metadata">
+                <source
+                  src="Developer%20portfolio_%20animated%20character%20sequence.mp4"
+                  type="video/mp4"
+                />
+                Your browser does not support the video element.
+              </video>
+            </div>
             <div class="pr">
               <p class="k">About</p>
               <h2>Bitanya Moges Seyoum</h2>
